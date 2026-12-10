@@ -4,6 +4,16 @@ All notable changes to `openvibe-publishing`. Versions follow [semver](https://s
 breaking change to any exported function, table layout, reason code or document shape is a new
 major (a minor while 0.x). A release is the git tag `vX.Y.Z`; consumers pin the tag's tarball.
 
+## 1.8.0 — 2026-12-10
+
+- **Tables in Markdown.** `renderMarkdown` draws GFM tables: a header row, its `|---|` separator (colons for alignment),
+  then body rows, as `<div class="md-table"><table>…</table></div>`. Alignment is a class (`md-left`, `md-center`,
+  `md-right`), never an inline style, so strict CSPs keep working; `\|` is a pipe inside a cell; a pipe in prose stays
+  prose. (12-10: the dev blog's results table came out as raw pipes.)
+- **`softBreaks` option.** Off by default, so every consumer keeps today's newline-as-`<br>`. On, a newline is a space and
+  only two trailing spaces or a backslash break the line, as CommonMark and long-form posts expect. (12-10: a blog post
+  written with wrapped lines broke every sentence mid-line.)
+
 ## 1.7.1 — 2026-11-10
 
 - `blocks.css`: a callout with no title starts at its padding (its first paragraph's top margin pushed the words
