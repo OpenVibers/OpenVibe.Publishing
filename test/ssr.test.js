@@ -6,6 +6,23 @@ const { suite } = require('./helpers/db');
 
 const { test, run } = suite();
 
+test('markdown tables (12-10: the dev blog\'s results table came out as pipes): header, alignment as classes, escaped cells', () => {
+    const html = ssr.renderMarkdown(['| | Old | New |', '|---|:---:|---:|', '| **HLS** | never <b> | 1.2 s |', '| JSMPEG | `x` | ok \\| yes |', '', 'after'].join('\n'));
+    assert.strictEqual(html, '<div class="md-table"><table><thead><tr><th></th><th class="md-center">Old</th><th class="md-right">New</th></tr></thead>'
+        + '<tbody><tr><td><strong>HLS</strong></td><td class="md-center">never &lt;b&gt;</td><td class="md-right">1.2 s</td></tr>'
+        + '<tr><td>JSMPEG</td><td class="md-center"><code>x</code></td><td class="md-right">ok | yes</td></tr></tbody></table></div>\n<p>after</p>');
+    assert.doesNotMatch(ssr.renderMarkdown('| a |\n|---|\n| b |'), /style=/, 'never an inline style (strict CSPs)');
+    assert.strictEqual(ssr.renderMarkdown('a | b in prose\nnot a table'), '<p>a | b in prose<br>\nnot a table</p>', 'a pipe in prose stays prose');
+    assert.match(ssr.renderMarkdown('Before\n| h |\n|---|\n| c |'), /<p>Before<\/p>\n<div class="md-table">/, 'a table ends the paragraph before it');
+});
+
+test('markdown soft breaks (12-10): off by default; on, a newline is a space and two spaces or a backslash break the line', () => {
+    assert.strictEqual(ssr.renderMarkdown('one line\nnext line'), '<p>one line<br>\nnext line</p>', 'today\'s behaviour unchanged');
+    assert.strictEqual(ssr.renderMarkdown('one line\nnext line', { softBreaks: true }), '<p>one line next line</p>');
+    assert.strictEqual(ssr.renderMarkdown('keep  \nbreak\\\nback', { softBreaks: true }), '<p>keep<br> break<br> back</p>');
+    assert.strictEqual(ssr.renderMarkdown('- item one\n  goes on', { softBreaks: true }), '<ul><li>item one goes on</li></ul>');
+});
+
 test('html`` escapes interpolations unless raw()', () => {
     const name = '<img src=x onerror=alert(1)>';
     const out = String(ssr.html`<h1>${name}</h1>${ssr.raw('<em>ok</em>')}${null}${['a', '<b>']}`);
