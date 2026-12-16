@@ -429,5 +429,5 @@ eval "$(node_modules/openvibe-sdk/scripts/test-services.sh up)" && fnm exec --us
 <!-- versions:start -->
 - openvibe-contracts: v0.466.0
 - openvibe-sdk: v0.211.0
-- openvibe-shared: v4.456.0
+- openvibe-shared: v4.457.0
 <!-- versions:end -->
