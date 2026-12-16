@@ -61,10 +61,16 @@ test('disclosure labels name the workflow and the source; human content has none
     const ai = authorship.record({ mode: 'ai', workflow: WF, source: { label: 'goosely\'s stream' } });
     assert.deepStrictEqual(authorship.disclosure(ai), {
         mode: 'ai', short: 'AI-generated',
-        long: 'AI-generated from goosely\'s stream by workflow wiki.generate_page v3, not yet reviewed by a person.',
+        long: 'AI-generated from goosely\'s stream, not yet reviewed by a person.',
+        workflow: 'wiki.generate_page v3',
     });
     assert.match(authorship.disclosure(ai, { decision: 'approved', reviewer: USER }).long, /reviewed by a person\.$/);
     assert.strictEqual(authorship.disclosure(authorship.record({ mode: 'hybrid', authors: [USER], workflow: WF })).short, 'Written with AI assistance');
+    // 1.9.0 (UI note #1340): a reader never sees the workflow's internal id; a page's data still can.
+    const hybrid = authorship.disclosure(authorship.record({ mode: 'hybrid', authors: [USER], workflow: WF }), null, { sourceLabel: 'Everyday guidance AI agent v2' });
+    assert.strictEqual(hybrid.long, 'Written by a person with AI assistance, from Everyday guidance AI agent v2.');
+    assert.ok(!/workflow|generate_page/.test(hybrid.long), 'no workflow id in the words');
+    assert.ok(hybrid.workflow && /wiki\.generate_page/.test(hybrid.workflow), 'the id stays for the page\'s data');
     const imp = authorship.record({ mode: 'imported', importedFrom: { label: 'the legacy Live pastes', originalAuthor: 'goosely' } });
     assert.strictEqual(authorship.disclosure(imp).long, 'Imported from the legacy Live pastes; originally by goosely.');
 });

@@ -4,6 +4,14 @@ All notable changes to `openvibe-publishing`. Versions follow [semver](https://s
 breaking change to any exported function, table layout, reason code or document shape is a new
 major (a minor while 0.x). A release is the git tag `vX.Y.Z`; consumers pin the tag's tarball.
 
+## 1.9.0 — 2026-12-16
+
+- **A reader never sees a workflow's internal id.** `disclosure()`'s `long` said "AI-generated … by workflow
+  wiki.generate_page v1" and "Written by a person with AI assistance (workflow blog.api_key)": internal keys in a public
+  notice (UI note #1340, a Blog post). It now says what it is and where it came from ("Written by a person with AI
+  assistance, from Everyday guidance AI agent v2."; "AI-generated from goosely's stream, not yet reviewed by a
+  person."). The id stays in the record and in the returned `workflow` field, for a page's data.
+
 ## 1.8.0 — 2026-12-10
 
 - **Tables in Markdown.** `renderMarkdown` draws GFM tables: a header row, its `|---|` separator (colons for alignment),
