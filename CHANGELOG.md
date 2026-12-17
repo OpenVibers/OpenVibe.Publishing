@@ -4,6 +4,11 @@ All notable changes to `openvibe-publishing`. Versions follow [semver](https://s
 breaking change to any exported function, table layout, reason code or document shape is a new
 major (a minor while 0.x). A release is the git tag `vX.Y.Z`; consumers pin the tag's tarball.
 
+## 1.10.1 — 2026-12-17
+
+- **IndexNow only after the commit (#397):** a publication's IndexNow notification is queued once its transaction
+  commits, so a rolled-back publish never pings search engines and only committed, eligible publications notify.
+
 ## 1.10.0 — 2026-12-17
 
 - **AI-assisted text needs no person's approval (the owner: "stuff like this should not require approval"):**
