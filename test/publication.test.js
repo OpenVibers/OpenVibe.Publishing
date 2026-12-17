@@ -165,10 +165,48 @@ test('noindex documents are sent (Search keeps the noindex copy) but never pinge
     const { db, publication, envelopes, indexnow } = await setup();
     const decision = decisionFor({ wordCount: 3, citationCount: 0 });
     assert.strictEqual(decision.indexable, false);
-    const doc = hooks.buildIndexDocument(input({ id: 'pg_3', decision }));
+    const doc = hooks.buildIndexDocument(input({ id: 'pg_3', canonicalUrl: 'https://openvibe.wiki/p/thin', decision }));
     await db.tx(async (t) => { await publication.index(t, { document: doc, page: '/p/thin' }); });
     assert.strictEqual((await envelopes()).length, 1, 'the noindex document still reaches Search');
     assert.deepStrictEqual(indexnow.pings, [], 'a noindex page is never announced');
+});
+
+test('withdrawing a Search-listed thin page does not disclose its never-indexable URL', async () => {
+    const { db, publication, envelopes, indexnow } = await setup();
+    const doc = hooks.buildIndexDocument(input({ id: 'thin', decision: decisionFor({ wordCount: 3, citationCount: 0 }) }));
+    await db.tx((t) => publication.index(t, { document: doc, page: '/p/rye' }));
+    const tomb = await db.tx((t) => publication.tombstone(t, { type: 'page', id: 'thin', page: '/p/rye' }));
+    assert.strictEqual(tomb.revision, 2, 'the internal Search tombstone is not dropped');
+    assert.strictEqual((await envelopes()).length, 2);
+    assert.deepStrictEqual(indexnow.pings, [], 'Search presence never proves past public web indexing');
+});
+
+test('legacy hashes alone never nominate a URL; the exact last eligible document proves a withdrawal', async () => {
+    const { db, sequencer, publication, indexnow } = await setup();
+    const publicDoc = hooks.buildIndexDocument(input());
+    const privatelyIndexed = hooks.buildIndexDocument(input({
+        id: 'private', visibility: 'private', acl: { subjects: [USER] }, decision: decisionFor({ visibility: 'private' }),
+    }));
+    for (const document of [publicDoc, privatelyIndexed]) {
+        await db.tx((t) => publication.index(t, { document }));
+    }
+    // Simulate rows written before route provenance was added. Preserve the exact old document hashes.
+    await db.exec(sql`UPDATE ${sql.ident(sequencer.table)} SET hash = split_part(hash, ':', 1)`);
+    await db.tx((t) => publication.tombstone(t, { type: 'page', id: 'private', page: '/p/rye', previousDocument: { ...publicDoc, id: 'private' } }));
+    assert.deepStrictEqual(indexnow.pings, [], 'claiming a public prior document cannot override a mismatching stored digest');
+    await db.tx((t) => publication.tombstone(t, { type: 'page', id: 'pg_1', page: '/p/rye', previousDocument: publicDoc }));
+    assert.deepStrictEqual(indexnow.pings, [['https://openvibe.wiki/p/rye', 'https://openvibe.wiki/sitemap.xml']]);
+});
+
+test('does not nominate a different route than the verified canonical URL', async () => {
+    const { db, publication, indexnow, envelopes } = await setup();
+    const doc = hooks.buildIndexDocument(input());
+    await db.tx((t) => publication.index(t, { document: doc, page: 'https://outside.example/not-our-page' }));
+    assert.strictEqual((await envelopes()).length, 1);
+    assert.deepStrictEqual(indexnow.pings, []);
+    await db.tx((t) => publication.tombstone(t, { type: 'page', id: 'pg_1', page: '/p/different' }));
+    assert.strictEqual((await envelopes()).length, 2);
+    assert.deepStrictEqual(indexnow.pings, []);
 });
 
 test('publication events <owner>.<type>.<action> are valid and public only when listable', async () => {

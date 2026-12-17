@@ -29,7 +29,6 @@ test('every reason code fires on its own fact, with a stable effect', () => {
         ['draft', { state: 'draft' }, 'hidden'],
         ['draft', { state: 'scheduled' }, 'hidden'],
         ['unpublished', { state: 'unpublished' }, 'hidden'],
-        ['ai_generated_unreviewed', { authorship: { mode: 'ai', reviewed: false } }, 'hidden'],
         ['stub_provider', { stubProvider: true }, 'hidden'],
         ['unreviewed_sensitive', { category: 'health' }, 'hidden'],
         ['unreviewed_sensitive', { sensitive: true }, 'hidden'],
@@ -57,9 +56,18 @@ test('every reason code fires on its own fact, with a stable effect', () => {
     }
 });
 
+test('AI-assisted text is indexable by default; a site may require a person\'s review first (1.10.0)', () => {
+    const f = base({ citationCount: 1, authorship: { mode: 'ai', reviewed: false } });
+    assert.ok(!seo.evaluate(f, { now: NOW }).codes.includes('ai_generated_unreviewed'), 'no approval needed by default');
+    const held = seo.evaluate(f, { now: NOW, policy: { requireAiReview: true } });
+    assert.deepStrictEqual(held.codes, ['ai_generated_unreviewed']);
+    assert.strictEqual(held.indexable, false);
+    assert.ok(seo.evaluate(base({ citationCount: 1, stubProvider: true }), { now: NOW }).codes.includes('stub_provider'), 'placeholder text stays held');
+});
+
 test('the gate is deterministic: same input → same output, reasons in REASONS order', () => {
     const facts = base({ state: 'draft', visibility: 'private', text: 'short', noindex: true, citationCount: 0, authorship: { mode: 'ai', reviewed: false }, duplicateOf: 'https://x.test/o' });
-    const opts = { policy: { requireSources: true }, now: NOW };
+    const opts = { policy: { requireSources: true, requireAiReview: true }, now: NOW };
     const a = seo.evaluate(facts, opts);
     const b = seo.evaluate(JSON.parse(JSON.stringify(facts)), opts);
     assert.deepStrictEqual(a, b);

@@ -5,7 +5,7 @@
   "wave": "W15",
   "kind": "packages",
   "package": "openvibe-publishing",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "plan": "OpenVibe End-to-End Realignment & Implementation Plan, revision 3 (20 Sep 2026)",
   "runtime": null,
   "port": null,
@@ -52,7 +52,7 @@
   "exitProof": "examples/two-products + test/two-products.test.js",
   "contracts": "openvibe-contracts v0.467.0 (devDependency): emits search.index-document@1 and events.event-envelope@1 (validated in tests)",
   "sdk": "openvibe-sdk v0.216.0",
-  "shared": "openvibe-shared v4.461.0",
+  "shared": "openvibe-shared v4.462.0",
   "dependsOn": [
     "openvibe-sdk >=0.15.0 (peer; tests pin v0.60.0)",
     "openvibe-shared >=1.5.0 (optional peer; tests pin v4.4.0; layout needs >=2.6.0)",
