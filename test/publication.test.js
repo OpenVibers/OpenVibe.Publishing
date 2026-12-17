@@ -102,6 +102,40 @@ test('index: a failed transaction rolls back the sequencer revision and its even
     await assert.rejects(publication.index(doc), /transaction handle/);
 });
 
+test('IndexNow dispatch waits for the outer commit and drops rollback and savepoint work', async () => {
+    const { db, publication, indexnow } = await setup();
+    const doc = hooks.buildIndexDocument(input());
+    const nominate = (t) => publication.index(t, { document: doc, page: '/p/rye' });
+    await assert.rejects(db.tx(async (t) => {
+        await nominate(t);
+        assert.deepStrictEqual(indexnow.pings, [], 'not queued inside the transaction');
+        throw new Error('roll back publication');
+    }), /roll back publication/);
+    assert.deepStrictEqual(indexnow.pings, [], 'nothing queued on outer rollback');
+
+    await db.tx(async (t) => {
+        await assert.rejects(t.tx(async (inner) => {
+            await nominate(inner);
+            throw new Error('roll back savepoint');
+        }), /roll back savepoint/);
+        assert.deepStrictEqual(indexnow.pings, [], 'a rejected savepoint leaves no notification');
+        await nominate(t);
+        assert.deepStrictEqual(indexnow.pings, [], 'still no notification before commit');
+    });
+    assert.deepStrictEqual(indexnow.pings, [['https://openvibe.wiki/p/rye', 'https://openvibe.wiki/sitemap.xml']]);
+});
+
+test('index still emits Search events with a handle too old for afterCommit', async () => {
+    const { db, publication, indexnow, envelopes } = await setup();
+    await db.tx(async (t) => {
+        const legacy = { ...t };
+        delete legacy.afterCommit;
+        assert.ok(await publication.index(legacy, { document: hooks.buildIndexDocument(input()), page: '/p/rye' }));
+    });
+    assert.strictEqual((await envelopes()).length, 1);
+    assert.deepStrictEqual(indexnow.pings, [], 'do not guess when an older handle committed');
+});
+
 test('tombstones on unpublish and merge; never-indexed resources send nothing', async () => {
     const { db, publication, envelopes, indexnow } = await setup();
     const doc = hooks.buildIndexDocument(input());
