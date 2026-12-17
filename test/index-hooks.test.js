@@ -74,7 +74,7 @@ test('authorship, visibility and reason codes map onto the contract enums', () =
     const aiDoc = valid(hooks.buildIndexDocument(input({ authorship: ai, decision: decisionFor(authorship.gateFacts(ai)) })));
     assert.strictEqual(aiDoc.authorship, 'ai_generated');
     assert.deepStrictEqual(aiDoc.provenance[0], { service: 'ai', type: 'run', id: RUN, label: 'wiki.generate_page', stub: true });
-    assert.deepStrictEqual(aiDoc.indexability, { decision: 'noindex', reasons: ['stub_provider'] // 1.10.0: AI text alone holds nothing; stub-provider text still does });
+    assert.deepStrictEqual(aiDoc.indexability, { decision: 'noindex', reasons: ['stub_provider'] }); // 1.10.0: AI text alone holds nothing; stub-provider text still does
 
     const thin = valid(hooks.buildIndexDocument(input({ decision: decisionFor({ wordCount: 3, citationCount: 0, noindex: true, canonicalUrl: undefined }) })));
     assert.deepStrictEqual(thin.indexability.reasons, ['thin_content', 'unsourced', 'missing_canonical_url', 'owner_decision']);
