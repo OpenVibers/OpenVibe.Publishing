@@ -23,21 +23,25 @@ test('records: ai/hybrid need a workflow run, human cannot carry one', () => {
     assert.throws(() => authorship.record({ mode: 'human', authors: ['42'] }), /subject/);
 });
 
-test('AI-generated defaults to draft + noindex until a person reviews it', async () => {
+test('AI-generated text: no review by default; with requireAiReview, draft + noindex until a person reviews it', async () => {
     const db = await openDb();
     const reviews = await authorship.createReviewLog(db, { prefix: 'wiki_page', now: fakeClock() }).ensureSchema();
     const rec = authorship.record({ mode: 'ai', workflow: WF });
-    assert.deepStrictEqual(authorship.initialState(rec), { state: 'draft', noindex: true, reason: 'ai_generated_unreviewed' });
-    assert.deepStrictEqual(authorship.canPublish(rec), { ok: false, reason: 'ai_generated_unreviewed' });
-    const before = seo.evaluate(facts(authorship.gateFacts(rec, await reviews.latest('pg', 1))));
+    // 1.10.0: no review needed by default; this test is about a site that asks for one.
+    assert.deepStrictEqual(authorship.initialState(rec), { state: 'draft', noindex: false, reason: null });
+    assert.deepStrictEqual(authorship.canPublish(rec), { ok: true, reason: null });
+    const ask = { requireAiReview: true };
+    assert.deepStrictEqual(authorship.initialState(rec, null, ask), { state: 'draft', noindex: true, reason: 'ai_generated_unreviewed' });
+    assert.deepStrictEqual(authorship.canPublish(rec, null, ask), { ok: false, reason: 'ai_generated_unreviewed' });
+    const before = seo.evaluate(facts(authorship.gateFacts(rec, await reviews.latest('pg', 1))), { policy: ask });
     assert.deepStrictEqual(before.codes, ['ai_generated_unreviewed']);
 
     await assert.rejects(reviews.record({ entityId: 'pg', revision: 1, reviewer: 'svc:wiki', decision: 'approved' }), (e) => e.code === 'review.reviewer_not_person');
     await reviews.record({ entityId: 'pg', revision: 1, reviewer: USER, decision: 'rejected', note: 'wrong facts' });
-    assert.strictEqual(authorship.canPublish(rec, await reviews.latest('pg', 1)).ok, false);
+    assert.strictEqual(authorship.canPublish(rec, await reviews.latest('pg', 1), ask).ok, false);
     await reviews.record({ entityId: 'pg', revision: 1, reviewer: USER, decision: 'approved' });
     const review = await reviews.latest('pg', 1);
-    assert.strictEqual(authorship.canPublish(rec, review).ok, true);
+    assert.strictEqual(authorship.canPublish(rec, review, ask).ok, true);
     assert.strictEqual(seo.evaluate(facts(authorship.gateFacts(rec, review))).indexable, true);
     assert.strictEqual(await reviews.latest('pg', 2), null, 'a review covers one revision only');
     assert.strictEqual((await reviews.history('pg')).length, 2);

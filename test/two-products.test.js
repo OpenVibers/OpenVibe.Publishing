@@ -156,13 +156,13 @@ test('a feed of many pages costs the same few queries as a feed of one (no N+1)'
     wiki.close();
 });
 
-test('AI-generated wiki page: draft + noindex until a person reviews it', async () => {
+test('AI-generated wiki page: no review needed; a review is still recorded when given', async () => {
     const { wiki } = await setup();
     const authorship = require('openvibe-publishing/authorship');
     const rec = authorship.record({ mode: 'ai', workflow: { id: 'wiki.generate_page', version: 1, runId: 'run_1' } });
     const { id, initial } = await wiki.createPage({ title: 'Spelt', body: LONG, author: EDITOR, authorship: rec, sources: [{ sourceItemId: 'src_9' }] });
-    assert.deepStrictEqual(initial, { state: 'draft', noindex: true, reason: 'ai_generated_unreviewed' });
-    await assert.rejects(wiki.publish(id, { revision: 1, actor: EDITOR }), /ai_generated_unreviewed/);
+    // 1.10.0: AI-assisted text needs no person's review to publish or be indexed (the owner, 12-17).
+    assert.deepStrictEqual(initial, { state: 'draft', noindex: false, reason: null });
     await wiki.reviews.record({ entityId: id, revision: 1, reviewer: EDITOR, decision: 'approved' });
     await wiki.publish(id, { revision: 1, actor: EDITOR });
     const [p] = await wiki.published();

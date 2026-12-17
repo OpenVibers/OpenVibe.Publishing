@@ -4,6 +4,19 @@ All notable changes to `openvibe-publishing`. Versions follow [semver](https://s
 breaking change to any exported function, table layout, reason code or document shape is a new
 major (a minor while 0.x). A release is the git tag `vX.Y.Z`; consumers pin the tag's tarball.
 
+## 1.10.0 — 2026-12-17
+
+- **AI-assisted text needs no person's approval (the owner: "stuff like this should not require approval"):**
+  - **The gate:** `seo.evaluate` no longer hides AI-generated text that has no recorded review. A site that wants
+    that hold passes `policy: { requireAiReview: true }`.
+  - **Drafts and publishing:** `authorship.initialState` and `authorship.canPublish` treat AI text like any other
+    by default, so a new revision is not `noindex` and publishes without a review. Their new third argument
+    `{ requireAiReview: true }` restores the hold.
+  - **Still held without a person:** stub-provider text (placeholder output, not real writing), sensitive or
+    regulated topics, takedowns and everything else the gate already held.
+  - **Behaviour change:** no export or table changed. Consumers take it on their next pin, and pages that were held
+    only for the missing review become indexable.
+
 ## 1.9.0 — 2026-12-16
 
 - **A reader never sees a workflow's internal id.** `disclosure()`'s `long` said "AI-generated … by workflow
