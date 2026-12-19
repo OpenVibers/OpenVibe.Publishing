@@ -114,33 +114,25 @@ test('terms hook sees the completed HTML and can return mentions for JSON-LD', (
     assert.match(statefulOut.html, /data-call="1" rel="noopener"/);
     assert.deepStrictEqual(statefulOut.mentions, [{ id: 'stateful' }]);
 
-    // The documented Shared adapter supplies the compiled matcher and keeps the shared linker as receiver.
-    const matcher = { version: 'v1', terms: [{ id: 'connect', label: 'OpenVibe Connect', url: 'https://connect.openvibe.link/' }] };
-    const shared = {
-        linkHtml(html, options) {
-            assert.strictEqual(this, shared, 'the Shared linker is called with its own receiver');
-            assert.strictEqual(options.matcher, matcher, 'the adapter supplies the compiled matcher');
-            assert.strictEqual(options.self, 'https://blog.example/connect');
-            assert.strictEqual(options.density, 60);
-            if (!options.matcher) return { html, mentions: [] };
-            return {
-                html: html.replace('<p>We use Connect every day.</p>', '<p>We use <a class="ov-term" href="https://connect.openvibe.link/">Connect</a> every day.</p>'),
-                mentions: [{ id: 'connect', label: 'OpenVibe Connect', url: 'https://connect.openvibe.link/' }],
-            };
-        },
-    };
-    const sharedSrc = '# Connect\n\nWe use Connect every day.\n\n> Connect\n\n`Connect` stays code.\n\n[Connect](https://example.org) stays a link.';
+    // The documented Shared adapter uses the package's real linker: the compiled matcher reaches
+    // OVTerms.linkHtml, including its section boundary for a shifted heading level.
+    const OVTerms = require('openvibe-shared/ov-terms');
+    const matcher = OVTerms.compile([{ id: 'connect', label: 'OpenVibe Connect', aliases: ['Connect'], url: 'https://connect.openvibe.link/' }]);
+    const sharedSrc = '# First section\n\nWe use Connect once here and talk a lot.\n\n# Second section\n\nWe also use Connect twice here and talk more.\n\n> Connect stays quoted.\n\n`Connect` stays code.\n\n[Connect](https://example.org) stays a link.';
     const sharedOut = ssr.renderMarkdownWithTerms(sharedSrc, {
-        terms: ssr.createSharedTermsHook(shared, { matcher, self: 'https://blog.example/connect', density: 60 }),
+        headingShift: 2, terms: ssr.createSharedTermsHook(OVTerms, { matcher, density: 0 }),
     });
-    assert.match(sharedOut.html, /<p>We use <a class="ov-term" href="https:\/\/connect\.openvibe\.link\/">Connect<\/a> every day\.<\/p>/);
-    assert.match(sharedOut.html, /<h2>Connect<\/h2>/, 'headings stay intact');
-    assert.match(sharedOut.html, /<blockquote><p>Connect<\/p><\/blockquote>/, 'quotes stay intact');
+    assert.strictEqual((sharedOut.html.match(/class="ov-term"/g) || []).length, 2, 'headingShift 2 keeps both sections linkable');
+    assert.match(sharedOut.html, /<h3>First section<\/h3>/);
+    assert.match(sharedOut.html, /<h3>Second section<\/h3>/);
+    assert.match(sharedOut.html, /We use <a class="ov-term" href="https:\/\/connect\.openvibe\.link\/"[^>]*>Connect<\/a> once here/);
+    assert.match(sharedOut.html, /We also use <a class="ov-term" href="https:\/\/connect\.openvibe\.link\/"[^>]*>Connect<\/a> twice here/);
+    assert.match(sharedOut.html, /<blockquote><p>Connect stays quoted\.<\/p><\/blockquote>/, 'quotes stay intact');
     assert.match(sharedOut.html, /<code>Connect<\/code> stays code\./, 'code stays intact');
     assert.match(sharedOut.html, /<a href="https:\/\/example\.org" rel="nofollow ugc noopener">Connect<\/a> stays a link\./, 'existing links stay intact');
-    assert.deepStrictEqual(sharedOut.mentions, [{ id: 'connect', label: 'OpenVibe Connect', url: 'https://connect.openvibe.link/' }]);
+    assert.deepStrictEqual(sharedOut.mentions.map((term) => [term.id, term.label, term.url]), [['connect', 'OpenVibe Connect', 'https://connect.openvibe.link/']]);
     assert.throws(() => ssr.createSharedTermsHook({}, { matcher }), /shared terms linker with linkHtml is required/);
-    assert.throws(() => ssr.createSharedTermsHook(shared, {}), /compiled terms matcher is required/);
+    assert.throws(() => ssr.createSharedTermsHook(OVTerms, {}), /compiled terms matcher is required/);
 
     assert.strictEqual(ssr.renderMarkdown('plain'), '<p>plain</p>');
     assert.deepStrictEqual(ssr.renderMarkdownWithTerms('plain').mentions, []);
