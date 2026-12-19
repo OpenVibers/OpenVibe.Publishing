@@ -131,6 +131,14 @@ test('terms hook sees the completed HTML and can return mentions for JSON-LD', (
     assert.match(sharedOut.html, /<code>Connect<\/code> stays code\./, 'code stays intact');
     assert.match(sharedOut.html, /<a href="https:\/\/example\.org" rel="nofollow ugc noopener">Connect<\/a> stays a link\./, 'existing links stay intact');
     assert.deepStrictEqual(sharedOut.mentions.map((term) => [term.id, term.label, term.url]), [['connect', 'OpenVibe Connect', 'https://connect.openvibe.link/']]);
+    const stringShift = ssr.renderMarkdownWithTerms(sharedSrc, {
+        headingShift: '2', terms: ssr.createSharedTermsHook(OVTerms, { matcher, density: 0 }),
+    });
+    assert.strictEqual((stringShift.html.match(/class="ov-term"/g) || []).length, 2, 'string headingShift derives the actual h6 section boundary');
+    assert.match(stringShift.html, /<h6>First section<\/h6>/);
+    assert.match(stringShift.html, /<h6>Second section<\/h6>/);
+    assert.match(stringShift.html, /We use <a class="ov-term"[^>]*>Connect<\/a> once here/);
+    assert.match(stringShift.html, /We also use <a class="ov-term"[^>]*>Connect<\/a> twice here/);
     assert.throws(() => ssr.createSharedTermsHook({}, { matcher }), /shared terms linker with linkHtml is required/);
     assert.throws(() => ssr.createSharedTermsHook(OVTerms, {}), /compiled terms matcher is required/);
 
