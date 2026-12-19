@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.2 — 2026-12-18
+
+- Quotes have kinds: `:::quote{kind="report" label="AI write-up" by="…"}` reads as a pasted write-up (monospace, a warning-tinted edge, a chip), `kind="pull"` a large pull quote, `kind="chat"` a chat line; no kind is the plain quote.
+- A block's own title is a caption (`<p class="ov-block-title" role="heading" aria-level="3">`), not an h2: Blog sections a post at every h2, so a cards or chat title became a full section banner with the author's byline.
+
 ## 1.12.1 — 2026-12-18
 
 - Chat blocks draw each platform's mark as OpenVibe.Live's chat does: RobotStreamer as the robot glyph in Live's RS blue, OpenVibe as its mark, Kick, Twitch, YouTube and Discord as their logos (openvibe-shared, an optional peer; the text label stays for screen readers and stands in without Shared).
