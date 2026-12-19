@@ -258,3 +258,33 @@ run();
     assert.ok(ib.includes('<dt class="ov-infobox-key">Shipped</dt><dd class="ov-infobox-value">9 November</dd>'), ib);
 }
 
+
+// 1.11.0: the rich blocks render from plain rows, validate their rows, and read as text.
+test('the stats, cards, steps and chat blocks render, validate and read as text', () => {
+    const md = [
+        ':::stats{title="Then and now"}\nVisitors a day: 741 → 3,900 (×5)\nRepositories: 77\n:::',
+        ':::cards{title="Part by part"}\ngood | Part 1 | GPU sharing | Feature, opt-in\nbad | Part 9 | Mining | False\n:::',
+        ':::steps\nDownload Link: a separate app\nPair it: with your account\n:::',
+        ':::chat{title="Twelve minutes" source="Chat log"}\n2GPSupreme · 9:45 pm: I had an agent analyzed it\n!! 9:56 pm: Banned from the channel\n:::',
+    ].join('\n\n');
+    const tree = blocks.parse(md);
+    assert.deepEqual(blocks.validate(tree).errors, []);
+    const html = blocks.render(tree, {});
+    assert.match(html, /ov-stats-from">741<\/span><span class="ov-stats-arrow" aria-label="to">→<\/span><span class="ov-stats-value">3,900/);
+    assert.match(html, /ov-stats-badge">×5</);
+    assert.match(html, /ov-stats-value">77</);
+    assert.match(html, /ov-card ov-card-good"><span class="ov-card-kicker">Part 1<\/span><span class="ov-card-title">GPU sharing/);
+    assert.match(html, /ov-card-bad/);
+    assert.match(html, /<li class="ov-step"><span class="ov-step-title">Download Link<\/span><span class="ov-step-detail">a separate app/);
+    assert.match(html, /ov-chat-who">2GPSupreme<\/b><time class="ov-chat-when">9:45 pm<\/time>/);
+    assert.match(html, /ov-chat-text">I had an agent analyzed it/);
+    assert.match(html, /ov-chat-event"><time class="ov-chat-when">9:56 pm<\/time><span class="ov-chat-pill">Banned from the channel/);
+    assert.match(html, /ov-chat-source">Chat log/);
+    const text = blocks.toText(tree);
+    for (const s of ['Visitors a day: 741 → 3,900 (×5)', 'Part 1: GPU sharing: Feature, opt-in', 'Download Link: a separate app', 'Banned from the channel']) assert.ok(text.includes(s), s);
+    // rows that do not fit are named
+    const bad = blocks.validate(blocks.parse(':::cards\nloud | Part 1 | Title\njust words\n:::')).errors.map((e) => e.message);
+    assert.ok(bad.some((m) => /card tone/.test(m)) && bad.some((m) => /cards row/.test(m)), bad.join('; '));
+    // markup in a row is text, never HTML
+    assert.doesNotMatch(blocks.render(blocks.parse(':::chat\nx · 1: <img src=x onerror=alert(1)>\n:::'), {}), /<img/);
+});
