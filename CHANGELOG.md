@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.0 — 2026-12-18
+
+- Chat blocks: a chip for where each line was said (RS, OV, Kick …) (#406)
+
 All notable changes to `openvibe-publishing`. Versions follow [semver](https://semver.org/): a
 breaking change to any exported function, table layout, reason code or document shape is a new
 major (a minor while 0.x). A release is the git tag `vX.Y.Z`; consumers pin the tag's tarball.
