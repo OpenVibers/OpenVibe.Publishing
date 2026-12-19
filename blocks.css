@@ -146,6 +146,14 @@
 .ov-chat-event::before { background: var(--danger, #f43f5e); }
 .ov-chat-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
 .ov-chat-who { color: var(--accent, #3b82f6); font-weight: 800; }
+/* 1.12.0: where a line was said. Brand-tinted chips, quiet in both themes. */
+.ov-chat-from { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 6px; font-size: .68rem; font-weight: 800; letter-spacing: .04em; line-height: 1.5; text-transform: none; border: 1px solid currentColor; }
+.ov-chat-from-rs { color: #f59e0b; background: color-mix(in srgb, #f59e0b 14%, transparent); }
+.ov-chat-from-ov { color: var(--accent, #3b82f6); background: color-mix(in srgb, var(--accent, #3b82f6) 14%, transparent); }
+.ov-chat-from-kick { color: #3fd410; background: color-mix(in srgb, #53fc18 14%, transparent); }
+.ov-chat-from-twitch { color: #a970ff; background: color-mix(in srgb, #9146ff 14%, transparent); }
+.ov-chat-from-youtube { color: #ff4e45; background: color-mix(in srgb, #ff0000 12%, transparent); }
+.ov-chat-from-discord { color: #7983f5; background: color-mix(in srgb, #5865f2 14%, transparent); }
 .ov-chat-when { color: var(--text-muted, #7386a3); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ov-chat-text { align-self: flex-start; max-width: 100%; padding: 9px 13px; border: 1px solid var(--border, #1f2d47); border-radius: 4px 14px 14px 14px; background: color-mix(in srgb, var(--text-primary, #e6edf7) 5%, transparent); overflow-wrap: anywhere; line-height: 1.4; }
 .ov-chat-event { flex-direction: row; align-items: center; gap: 10px; }
