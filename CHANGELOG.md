@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.0 — 2026-12-19
+
+- Give the Markdown renderer a terms linker hook (#417)
+
 ## 1.12.3 — 2026-12-18
 
 - A report quote's chip is in the flow, not placed over the text: a host's own blockquote rule (Blog's devblog panels) took the room it needed and the chip sat on the first line. The quote kinds now outrank a host's `blockquote` rule, and a report reads as a pasted document: the chip, the text in a quieter monospace, then who and which part under a dashed rule.
