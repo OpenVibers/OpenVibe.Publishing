@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.3 — 2026-12-18
+
+- A report quote's chip is in the flow, not placed over the text: a host's own blockquote rule (Blog's devblog panels) took the room it needed and the chip sat on the first line. The quote kinds now outrank a host's `blockquote` rule, and a report reads as a pasted document: the chip, the text in a quieter monospace, then who and which part under a dashed rule.
+
 ## 1.12.2 — 2026-12-18
 
 - Quotes have kinds: `:::quote{kind="report" label="AI write-up" by="…"}` reads as a pasted write-up (monospace, a warning-tinted edge, a chip), `kind="pull"` a large pull quote, `kind="chat"` a chat line; no kind is the plain quote.
