@@ -166,9 +166,9 @@
 
 /* 1.12.2: block titles are captions (a post's sections start at its own h2s), and quotes have kinds */
 .ov-block-title { margin: 0 0 10px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted, #8a93a6); }
-.ov-quote-report { position: relative; border-left: 3px solid color-mix(in srgb, #f59e0b 70%, transparent); background: repeating-linear-gradient(135deg, color-mix(in srgb, #f59e0b 5%, transparent) 0 10px, transparent 10px 20px), var(--bg-secondary, rgba(255,255,255,.03)); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86em; line-height: 1.55; padding: 34px 16px 12px; border-radius: 10px; }
+.ov-quote-report { position: relative; border-left: 3px solid color-mix(in srgb, var(--warning, #f59e0b) 70%, transparent); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--warning, #f59e0b) 5%, transparent) 0 10px, transparent 10px 20px), var(--bg-tertiary, rgba(255,255,255,.03)); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86em; line-height: 1.55; padding: 34px 16px 12px; border-radius: 10px; }
 .ov-quote-report em { font-style: normal; }
-.ov-quote-report .ov-quote-chip { position: absolute; top: 10px; left: 16px; font: 800 .64rem/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #f59e0b; background: color-mix(in srgb, #f59e0b 14%, transparent); padding: 4px 7px; border-radius: 6px; }
+.ov-quote-report .ov-quote-chip { position: absolute; top: 10px; left: 16px; font: 800 .64rem/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--warning, #f59e0b); background: color-mix(in srgb, var(--warning, #f59e0b) 14%, transparent); padding: 4px 7px; border-radius: 6px; }
 .ov-quote-report .ov-quote-by { font-family: system-ui, sans-serif; font-size: .78rem; color: var(--text-muted, #8a93a6); margin-top: 8px; }
 .ov-quote-pull { border-left: 4px solid var(--accent, #3b82f6); font-size: 1.22em; font-weight: 600; line-height: 1.4; padding: 6px 0 6px 18px; background: none; }
 .ov-quote-pull .ov-quote-by { font-size: .7em; font-weight: 500; color: var(--text-muted, #8a93a6); }
