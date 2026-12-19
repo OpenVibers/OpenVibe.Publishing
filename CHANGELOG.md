@@ -4,6 +4,17 @@ All notable changes to `openvibe-publishing`. Versions follow [semver](https://s
 breaking change to any exported function, table layout, reason code or document shape is a new
 major (a minor while 0.x). A release is the git tag `vX.Y.Z`; consumers pin the tag's tarball.
 
+## 1.11.0 — 2026-12-18
+
+- **Rich blocks for posts and pages:** four new blocks, written as plain rows like `timeline` and `infobox`, rendered on the
+  server, responsive (two across on a phone, more as the page widens) and themed by the shared tokens:
+  - `:::stats` — number cards, `Label: value` or `Label: before → after (badge)`, e.g. `Visitors a day: 741 → 3,900 (×5)`.
+  - `:::cards` — toned tiles, `tone | kicker | title | note` with tone `good`, `info`, `warn`, `bad` or `muted`.
+  - `:::steps` — numbered steps, `Title: detail`.
+  - `:::chat` — a chat log, `Who · when: words`, and `!! when: event` for a highlighted event; `title` and `source` attributes.
+  Each validates its rows, reads as plain text for feeds and search, and escapes everything in a row.
+- **Theme tokens:** `--danger` and `--bg-primary` join the tokens the sheet may use (both are Shared theme tokens).
+
 ## 1.10.1 — 2026-12-17
 
 - **IndexNow only after the commit (#397):** a publication's IndexNow notification is queued once its transaction
