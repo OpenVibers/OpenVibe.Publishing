@@ -23,21 +23,25 @@ test('records: ai/hybrid need a workflow run, human cannot carry one', () => {
     assert.throws(() => authorship.record({ mode: 'human', authors: ['42'] }), /subject/);
 });
 
-test('AI-generated defaults to draft + noindex until a person reviews it', async () => {
+test('AI-generated text: no review by default; with requireAiReview, draft + noindex until a person reviews it', async () => {
     const db = await openDb();
     const reviews = await authorship.createReviewLog(db, { prefix: 'wiki_page', now: fakeClock() }).ensureSchema();
     const rec = authorship.record({ mode: 'ai', workflow: WF });
-    assert.deepStrictEqual(authorship.initialState(rec), { state: 'draft', noindex: true, reason: 'ai_generated_unreviewed' });
-    assert.deepStrictEqual(authorship.canPublish(rec), { ok: false, reason: 'ai_generated_unreviewed' });
-    const before = seo.evaluate(facts(authorship.gateFacts(rec, await reviews.latest('pg', 1))));
+    // 1.10.0: no review needed by default; this test is about a site that asks for one.
+    assert.deepStrictEqual(authorship.initialState(rec), { state: 'draft', noindex: false, reason: null });
+    assert.deepStrictEqual(authorship.canPublish(rec), { ok: true, reason: null });
+    const ask = { requireAiReview: true };
+    assert.deepStrictEqual(authorship.initialState(rec, null, ask), { state: 'draft', noindex: true, reason: 'ai_generated_unreviewed' });
+    assert.deepStrictEqual(authorship.canPublish(rec, null, ask), { ok: false, reason: 'ai_generated_unreviewed' });
+    const before = seo.evaluate(facts(authorship.gateFacts(rec, await reviews.latest('pg', 1))), { policy: ask });
     assert.deepStrictEqual(before.codes, ['ai_generated_unreviewed']);
 
     await assert.rejects(reviews.record({ entityId: 'pg', revision: 1, reviewer: 'svc:wiki', decision: 'approved' }), (e) => e.code === 'review.reviewer_not_person');
     await reviews.record({ entityId: 'pg', revision: 1, reviewer: USER, decision: 'rejected', note: 'wrong facts' });
-    assert.strictEqual(authorship.canPublish(rec, await reviews.latest('pg', 1)).ok, false);
+    assert.strictEqual(authorship.canPublish(rec, await reviews.latest('pg', 1), ask).ok, false);
     await reviews.record({ entityId: 'pg', revision: 1, reviewer: USER, decision: 'approved' });
     const review = await reviews.latest('pg', 1);
-    assert.strictEqual(authorship.canPublish(rec, review).ok, true);
+    assert.strictEqual(authorship.canPublish(rec, review, ask).ok, true);
     assert.strictEqual(seo.evaluate(facts(authorship.gateFacts(rec, review))).indexable, true);
     assert.strictEqual(await reviews.latest('pg', 2), null, 'a review covers one revision only');
     assert.strictEqual((await reviews.history('pg')).length, 2);
@@ -61,10 +65,16 @@ test('disclosure labels name the workflow and the source; human content has none
     const ai = authorship.record({ mode: 'ai', workflow: WF, source: { label: 'goosely\'s stream' } });
     assert.deepStrictEqual(authorship.disclosure(ai), {
         mode: 'ai', short: 'AI-generated',
-        long: 'AI-generated from goosely\'s stream by workflow wiki.generate_page v3, not yet reviewed by a person.',
+        long: 'AI-generated from goosely\'s stream, not yet reviewed by a person.',
+        workflow: 'wiki.generate_page v3',
     });
     assert.match(authorship.disclosure(ai, { decision: 'approved', reviewer: USER }).long, /reviewed by a person\.$/);
     assert.strictEqual(authorship.disclosure(authorship.record({ mode: 'hybrid', authors: [USER], workflow: WF })).short, 'Written with AI assistance');
+    // 1.9.0 (UI note #1340): a reader never sees the workflow's internal id; a page's data still can.
+    const hybrid = authorship.disclosure(authorship.record({ mode: 'hybrid', authors: [USER], workflow: WF }), null, { sourceLabel: 'Everyday guidance AI agent v2' });
+    assert.strictEqual(hybrid.long, 'Written by a person with AI assistance, from Everyday guidance AI agent v2.');
+    assert.ok(!/workflow|generate_page/.test(hybrid.long), 'no workflow id in the words');
+    assert.ok(hybrid.workflow && /wiki\.generate_page/.test(hybrid.workflow), 'the id stays for the page\'s data');
     const imp = authorship.record({ mode: 'imported', importedFrom: { label: 'the legacy Live pastes', originalAuthor: 'goosely' } });
     assert.strictEqual(authorship.disclosure(imp).long, 'Imported from the legacy Live pastes; originally by goosely.');
 });

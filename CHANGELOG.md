@@ -1,8 +1,163 @@
 # Changelog
 
+## 1.12.3 — 2026-12-18
+
+- A report quote's chip is in the flow, not placed over the text: a host's own blockquote rule (Blog's devblog panels) took the room it needed and the chip sat on the first line. The quote kinds now outrank a host's `blockquote` rule, and a report reads as a pasted document: the chip, the text in a quieter monospace, then who and which part under a dashed rule.
+- A stats label keeps room for a badge only when the cell has one, and never breaks inside a word: on a phone every label was squeezed to about 86 px and a host's `overflow-wrap` split "ACCUSATIONS".
+
+## 1.12.2 — 2026-12-18
+
+- Quotes have kinds: `:::quote{kind="report" label="AI write-up" by="…"}` reads as a pasted write-up (monospace, a warning-tinted edge, a chip), `kind="pull"` a large pull quote, `kind="chat"` a chat line; no kind is the plain quote.
+- A block's own title is a caption (`<p class="ov-block-title" role="heading" aria-level="3">`), not an h2: Blog sections a post at every h2, so a cards or chat title became a full section banner with the author's byline.
+
+## 1.12.1 — 2026-12-18
+
+- Chat blocks draw each platform's mark as OpenVibe.Live's chat does: RobotStreamer as the robot glyph in Live's RS blue, OpenVibe as its mark, Kick, Twitch, YouTube and Discord as their logos (openvibe-shared, an optional peer; the text label stays for screen readers and stands in without Shared).
+
+## 1.12.0 — 2026-12-18
+
+- Chat blocks: a chip for where each line was said (RS, OV, Kick …) (#406)
+
 All notable changes to `openvibe-publishing`. Versions follow [semver](https://semver.org/): a
 breaking change to any exported function, table layout, reason code or document shape is a new
 major (a minor while 0.x). A release is the git tag `vX.Y.Z`; consumers pin the tag's tarball.
+
+## 1.11.1 — 2026-12-18
+
+- **Rich block fixes:** emit each row once in feeds and search, and reject incomplete rows or nested blocks that would not render.
+
+## 1.11.0 — 2026-12-18
+
+- **Rich blocks for posts and pages:** four new blocks, written as plain rows like `timeline` and `infobox`, rendered on the
+  server, responsive (two across on a phone, more as the page widens) and themed by the shared tokens:
+  - `:::stats` — number cards, `Label: value` or `Label: before → after (badge)`, e.g. `Visitors a day: 741 → 3,900 (×5)`.
+  - `:::cards` — toned tiles, `tone | kicker | title | note` with tone `good`, `info`, `warn`, `bad` or `muted`.
+  - `:::steps` — numbered steps, `Title: detail`.
+  - `:::chat` — a chat log, `Who · when: words`, and `!! when: event` for a highlighted event; `title` and `source` attributes.
+  Each validates its rows, reads as plain text for feeds and search, and escapes everything in a row.
+- **Theme tokens:** `--danger` and `--bg-primary` join the tokens the sheet may use (both are Shared theme tokens).
+
+## 1.10.1 — 2026-12-17
+
+- **IndexNow only after the commit (#397):** a publication's IndexNow notification is queued once its transaction
+  commits, so a rolled-back publish never pings search engines and only committed, eligible publications notify.
+
+## 1.10.0 — 2026-12-17
+
+- **AI-assisted text needs no person's approval (the owner: "stuff like this should not require approval"):**
+  - **The gate:** `seo.evaluate` no longer hides AI-generated text that has no recorded review. A site that wants
+    that hold passes `policy: { requireAiReview: true }`.
+  - **Drafts and publishing:** `authorship.initialState` and `authorship.canPublish` treat AI text like any other
+    by default, so a new revision is not `noindex` and publishes without a review. Their new third argument
+    `{ requireAiReview: true }` restores the hold.
+  - **Still held without a person:** stub-provider text (placeholder output, not real writing), sensitive or
+    regulated topics, takedowns and everything else the gate already held.
+  - **Behaviour change:** no export or table changed. Consumers take it on their next pin, and pages that were held
+    only for the missing review become indexable.
+
+## 1.9.0 — 2026-12-16
+
+- **A reader never sees a workflow's internal id.** `disclosure()`'s `long` said "AI-generated … by workflow
+  wiki.generate_page v1" and "Written by a person with AI assistance (workflow blog.api_key)": internal keys in a public
+  notice (UI note #1340, a Blog post). It now says what it is and where it came from ("Written by a person with AI
+  assistance, from Everyday guidance AI agent v2."; "AI-generated from goosely's stream, not yet reviewed by a
+  person."). The id stays in the record and in the returned `workflow` field, for a page's data.
+
+## 1.8.0 — 2026-12-10
+
+- **Tables in Markdown.** `renderMarkdown` draws GFM tables: a header row, its `|---|` separator (colons for alignment),
+  then body rows, as `<div class="md-table"><table>…</table></div>`. Alignment is a class (`md-left`, `md-center`,
+  `md-right`), never an inline style, so strict CSPs keep working; `\|` is a pipe inside a cell; a pipe in prose stays
+  prose. (12-10: the dev blog's results table came out as raw pipes.)
+- **`softBreaks` option.** Off by default, so every consumer keeps today's newline-as-`<br>`. On, a newline is a space and
+  only two trailing spaces or a backslash break the line, as CommonMark and long-form posts expect. (12-10: a blog post
+  written with wrapped lines broke every sentence mid-line.)
+
+## 1.7.1 — 2026-11-10
+
+- `blocks.css`: a callout with no title starts at its padding (its first paragraph's top margin pushed the words
+  down, so the card looked taller above its text than below).
+
+## 1.7.0 — 2026-11-09
+
+- **`openvibe-publishing/blocks.css`: one stylesheet for every block the library renders** (additive). The look of
+  an infobox, a timeline, a stat, a quote, a callout, a gallery, a compare, a hero, a section with its reactions,
+  patch notes, a clip, a video, a link out and a missing picture, on the shared theme tokens only (each with a
+  fallback) and with no site's classes. A product serves this file and links it wherever it renders a body; it places
+  blocks (its text measure, an infobox beside a lead) and does not restyle them. Before this the rules lived in Blog
+  alone, so a wiki article showed its blocks as bare browser markup.
+- `test/blocks-css.test.js` fails when a renderer emits a class the sheet has no rule for, when a callout tone has no
+  rule, when a token has no fallback, or when a site class appears in the sheet.
+
+## 1.6.1 — 2026-11-09
+
+- `blocks`: a timeline and an infobox have one row per line (1.6.0 made a whole body one row) with list markers
+  dropped, and a row splits at the first ": " or " — ", so a time such as 10:45 stays whole. A timeline's `datetime`
+  is set only for a date or a time. An infobox row without a key is a `<dd>`, valid inside its `<dl>`.
+
+## 1.6.0 — 2026-11-09
+
+**Additive: `openvibe-publishing/blocks`.** No existing export, table layout, reason code or document shape
+changes; a product on v1.5.x upgrades by pinning v1.6.0.
+
+### Added — `openvibe-publishing/blocks`
+
+The rich block model Blog and Wiki share: a post or an article body is Markdown plus blocks, and the
+Markdown stays the source of truth (revisions diff it, and an editor that does not know a block still
+shows its text).
+
+- `blocks.parse(markdown)` → a plain-JSON tree: `{ type: 'root', children: [...] }`, where a run of prose is
+  `{ type: 'text', value }` and a block is `{ type, attrs, children }`. A block is a fenced directive,
+  `:::name{attr="value"}` … `:::`; a one-line block closes itself. Blocks nest (a section holds prose and
+  other blocks). A `:::` inside a fenced code block is prose, never a directive.
+- `blocks.validate(tree)` → `{ ok, errors: [{ path, message }] }`: a missing required attribute, a Media
+  object id that is not one, a section id that is not a slug or that two sections share, a callout tone
+  outside info/warn/tip, an embed url that is not http(s).
+- `blocks.render(tree, options)` → server-rendered HTML, complete without JavaScript. Every block has a
+  plain-HTML form: a section's reactions are a `<form>` that posts (signed out, the reader is asked to
+  sign in), the patch notes are a `<details>` grouped by site with every commit linked, the images are
+  `<img>` with width, height and alt, and `loading="lazy"` after the first one. The caller resolves the
+  Media ids (`media`, `urlFor`); the renderer never guesses a URL and a broken object renders as an
+  explicit "no longer available" placeholder.
+- `blocks.toText(tree)` → the plain text of a body: what a feed, a search document and an AI reader get.
+- `seo.structuredData.article({ ..., hasPart })` → the sections of the article as WebPageElements, so a reader (and a crawler) sees the parts of a long post.
+- `blocks.serialize(tree)` → the Markdown that parses back into the same tree: a caller who has blocks (an editor, an agent) hands Blog the Markdown it will keep, and the Markdown stays the source of truth.
+- `blocks.creditLine(credit)` → the credit of an image: an AI image says "Made with <model>", an Openverse
+  or Commons image keeps its licence and its author (both linked), and nothing known means no credit line
+  — an empty credit is never a fake one.
+- The blocks: hero, section, figure, compare, gallery, clip, pic, video, embed, callout, stat, patchnotes,
+  infobox, timeline, quote.
+- `render(tree, { renderText })`: a caller whose prose is not plain Markdown renders the text parts itself.
+- `render()` is safe on its own: an embed whose URL is not http(s) is shown as text, never a link (a caller that skipped
+  `validate()` could otherwise publish a `javascript:` link).
+
+## 1.5.0 — 2026-11-02
+
+**Additive: `openvibe-publishing/search-relay`.** No existing export, table layout, reason code or document shape
+changes; a product on v1.4.x upgrades by pinning v1.5.0.
+
+### Added — `openvibe-publishing/search-relay`
+
+`createSearchRelay({ db, table, owner, searchUrl, auth, … })` delivers the Search documents a product queued in its own
+outbox table (`event_id, topic, payload, created_at, published_at, attempts, last_error, next_attempt_at, claimed_at,
+claimed_by`) through OpenVibe.Search's owner API: PUT `/api/v1/documents/:owner/:type/:id` for a document, DELETE with
+`?revision=` for a tombstone, with the product's service token (`search.document.write` on `openvibe.search`; `auth` is
+`{ authHeaders(), invalidate() }`, e.g. openvibe-contracts `serviceAuth.createTokenClient`).
+
+- Rows go oldest first, at most `maxPerTick` (100) a tick: the owner API allows a service 120 writes a minute. Within
+  a tick only a document's newest row is sent; older ones are marked `superseded`.
+- 2xx sets `published_at`. 409 `search.stale_revision` is done (Search holds a newer revision). 409
+  `search.revision_conflict` is sent once more as the stored revision + 1.
+- 5xx, 408, 401 (which drops the token) and network errors retry with backoff, 15 s doubling to an hour. 429 stops
+  the tick until Retry-After and releases the rest unclaimed, without counting an attempt.
+- Any other refusal (a bad document, not the owner) and a payload naming another owner are set aside for good:
+  `published_at` is set, `last_error` starts `rejected`, and the reason is logged.
+- A claim is a five-minute lease (`FOR UPDATE SKIP LOCKED`), so two processes never send one row at once.
+- `start()` (a tick five seconds after boot, then every minute), `kick()` (a tick in two seconds), `drain()`,
+  `stop()`, `status()` (`pending`, totals, last run, last error, pause). Off without `searchUrl` or `auth`.
+
+Why: Meme, Exchange and Fun queue a document per change into `<product>_outbox` and left the delivery for later;
+118 meme entries and 104 Exchange listings had never reached Search (2026-11-02).
 
 ## 1.4.1 — 2026-10-22
 

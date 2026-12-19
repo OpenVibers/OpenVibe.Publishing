@@ -8,11 +8,12 @@ const { suite } = require('./helpers/db');
 
 const { test, run } = suite();
 const ROOT = path.join(__dirname, '..');
-const SUBPATHS = Object.keys(pkg.exports).filter((k) => k !== '.' && k !== './package.json');
+// Modules only: a stylesheet export (./blocks.css) is a file to serve, not code to load (test/blocks-css.test.js).
+const SUBPATHS = Object.keys(pkg.exports).filter((k) => k !== '.' && k !== './package.json' && !k.endsWith('.css'));
 
 test('every subpath export resolves to an existing module', () => {
     assert.deepStrictEqual(SUBPATHS.map((s) => s.slice(2)).sort(),
-        ['ai', 'authorship', 'citations', 'discussion', 'index-hooks', 'ingest', 'layout', 'media', 'publication', 'revisions', 'schedule', 'search-feed', 'seo', 'ssr', 'taxonomy']);
+        ['ai', 'authorship', 'blocks', 'citations', 'discussion', 'index-hooks', 'ingest', 'layout', 'media', 'publication', 'revisions', 'schedule', 'search-feed', 'search-relay', 'seo', 'ssr', 'taxonomy']);
     for (const s of SUBPATHS) assert.ok(require(`openvibe-publishing/${s.slice(2)}`), s);
 });
 
@@ -37,7 +38,7 @@ test('the root export is lazy and exposes every module', () => {
     assert.strictEqual(out.before, 0);
     assert.ok(out.after > 0);
     assert.strictEqual(out.v, pkg.version);
-    assert.deepStrictEqual(out.names.sort(), ['PublishingError', 'ai', 'authorship', 'citations', 'discussion', 'indexHooks', 'ingest', 'layout', 'media', 'publication', 'revisions', 'schedule', 'schema', 'searchFeed', 'seo', 'ssr', 'taxonomy', 'version']);
+    assert.deepStrictEqual(out.names.sort(), ['PublishingError', 'ai', 'authorship', 'blocks', 'citations', 'discussion', 'indexHooks', 'ingest', 'layout', 'media', 'publication', 'revisions', 'schedule', 'schema', 'searchFeed', 'searchRelay', 'seo', 'ssr', 'taxonomy', 'version']);
 });
 
 test('the package owns no runtime: no listen(), no database of its own, no env config in lib/', () => {
@@ -52,7 +53,8 @@ test('better-sqlite3 is gone from the package; openvibe-sdk is a peer (one copy 
     for (const k of ['dependencies', 'peerDependencies', 'devDependencies', 'optionalDependencies']) assert.ok(!(pkg[k] || {})['better-sqlite3'], k);
     assert.strictEqual(pkg.peerDependencies['openvibe-sdk'], '>=0.15.0');
     // A release tag's tarball (the pin bot moves the version; any tag is fine, a branch or file: link is not).
-    assert.match(pkg.devDependencies['openvibe-sdk'], /^https:\/\/codeload\.github\.com\/OpenVibers\/OpenVibe\.SDK\/tar\.gz\/refs\/tags\/v\d+\.\d+\.\d+$/);
+    // A release pin: GitHub's archive, or our forge's (git.openvibe.codes, which the pin bot writes since 2026-11).
+    assert.match(pkg.devDependencies['openvibe-sdk'], /^https:\/\/(codeload\.github\.com\/OpenVibers\/OpenVibe\.SDK\/tar\.gz\/refs\/tags\/v\d+\.\d+\.\d+|git\.openvibe\.codes\/api\/v1\/repos\/openvibers\/openvibe\.sdk\/archive\/v\d+\.\d+\.\d+\.tar\.gz)$/);
     assert.ok(!(pkg.dependencies || {})['openvibe-sdk']);
 });
 
