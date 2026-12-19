@@ -68,6 +68,28 @@ test('markdown: code spans, emphasis and headings keep their meaning', () => {
     assert.strictEqual(ssr.markdownToText('[a [b](https://x.test) c'), '[a b c');
 });
 
+test('terms hook sees the completed HTML and can return mentions for JSON-LD', () => {
+    const seen = [];
+    const hook = (html, opts) => {
+        seen.push({ html, opts });
+        return { html: html.replace('</p>', ' <a href="https://openvibe.live/">OpenVibe.Live</a></p>'), mentions: [{ id: 'site:live', label: 'OpenVibe.Live', url: 'https://openvibe.live/' }] };
+    };
+    const src = 'Use **Connect** and `Connect` in code.\n\n- Connect too';
+    const detail = ssr.renderMarkdownWithTerms(src, { rel: 'noopener', headingShift: 0, terms: hook });
+    assert.strictEqual(seen.length, 1, 'the hook runs once on the full HTML');
+    assert.strictEqual(seen[0].opts.rel, 'noopener');
+    assert.strictEqual(seen[0].opts.headingShift, 0);
+    assert.match(seen[0].html, /<strong>Connect<\/strong>.*<code>Connect<\/code>/);
+    assert.match(seen[0].html, /<ul><li>Connect too<\/li><\/ul>/);
+    assert.strictEqual(detail.html, hook(seen[0].html, seen[0].opts).html);
+    assert.deepStrictEqual(detail.mentions, [{ id: 'site:live', label: 'OpenVibe.Live', url: 'https://openvibe.live/' }]);
+    assert.strictEqual(ssr.renderMarkdown(src, { terms: { linkHtml: (html) => html.replace('Connect', 'Linked') } }).includes('Linked'), true, 'an object with linkHtml works too');
+    assert.strictEqual(ssr.renderMarkdown('plain'), '<p>plain</p>');
+    assert.deepStrictEqual(ssr.renderMarkdownWithTerms('plain').mentions, []);
+    assert.throws(() => ssr.renderMarkdown('x', { terms: {} }), /terms must be a function/);
+    assert.throws(() => ssr.renderMarkdown('x', { terms: () => ({ nope: true }) }), /terms hook must return/);
+});
+
 test('markdownToText and wordCount', () => {
     assert.strictEqual(ssr.markdownToText('# Hi\n\nSome **bold** [link](https://x.test).\n\n```\ncode\n```'), 'Hi Some bold link. code');
     assert.strictEqual(ssr.markdownToText('one two three four', 10), 'one two…');
