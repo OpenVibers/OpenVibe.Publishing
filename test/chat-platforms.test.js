@@ -15,12 +15,14 @@ const src = [
     ':::',
 ].join('\n');
 const html = blocks.render(blocks.parse(src));
-assert.match(html, /<span class="ov-chat-from ov-chat-from-rs" title="Relayed from RobotStreamer">RS<\/span><b class="ov-chat-who">2GPSupreme<\/b>/);
-assert.match(html, /<span class="ov-chat-from ov-chat-from-rs"[^>]*>RS<\/span><b class="ov-chat-who">anon35005809<\/b>/, 'the relay prefix form');
-assert.match(html, /ov-chat-from-ov" title="On OpenVibe">OV<\/span><b class="ov-chat-who">Maticus<\/b>/);
-assert.match(html, /ov-chat-from-kick" title="On Kick">Kick<\/span><b class="ov-chat-who">loulz<\/b>/);
+// 1.12.1: the chip holds the platform's mark when openvibe-shared is installed, its label otherwise (either way the label is in it)
+const chip = (p, label) => `<span class="ov-chat-from ov-chat-from-${p}(?: ov-chat-from-icon)?" title="[^"]+">(?:<svg[\\s\\S]*?<\\/svg><span class="ov-sr">)?${label}(?:<\\/span>)?<\\/span>`;
+assert.match(html, new RegExp(chip('rs', 'RS') + '<b class="ov-chat-who">2GPSupreme<\\/b>'));
+assert.match(html, new RegExp(chip('rs', 'RS') + '<b class="ov-chat-who">anon35005809<\\/b>'), 'the relay prefix form');
+assert.match(html, new RegExp(chip('ov', 'OV') + '<b class="ov-chat-who">Maticus<\\/b>'));
+assert.match(html, new RegExp(chip('kick', 'Kick') + '<b class="ov-chat-who">loulz<\\/b>'));
 assert.match(html, /<b class="ov-chat-who">Someone \(Myspace\)<\/b>/, 'an unknown tag is part of the name');
-assert.strictEqual((html.match(/ov-chat-from /g) || []).length, 4);
+assert.strictEqual((html.match(/class="ov-chat-from /g) || []).length, 4);
 assert.ok(!/ov-chat-from/.test(html.split('ov-chat-event')[1].split('</li>')[0]), 'an event has no chip');
 const text = blocks.toText(blocks.parse(src));
 assert.match(text, /2GPSupreme \(RS\) · 9:46 pm: I had an agent analyzed it/, 'feeds and search keep the platform');
@@ -29,3 +31,21 @@ assert.ok(!/<img/.test(evil), 'names are escaped');
 const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'blocks.css'), 'utf8');
 Object.keys(blocks.CHAT_PLATFORMS).forEach((p) => assert.ok(css.includes(`.ov-chat-from-${p} {`), `a rule for ${p}`));
 console.log('chat-platforms: RS, OV, Kick and the rest draw a chip; unknown tags stay in the name; escaped; kept in text');
+
+// 1.12.1 (the owner, 12-18: "the little robot … the same icon that's in the actual OpenVibe.Live chat room … blue style"):
+// with openvibe-shared installed, a chip is the platform's mark (RobotStreamer the robot glyph), the label kept for
+// screen readers; without it, the label alone.
+{
+    const blocks = require('../lib/blocks');
+    const html = blocks.render(blocks.parse(':::chat\n2GPSupreme (RS) · 9:45 pm: hello\nLoulz (Kick) · 9:46 pm: hi\nAlex (OV) · 9:47 pm: yo\n:::\n'), {});
+    let hasShared = true;
+    try { require.resolve('openvibe-shared/glyphs'); } catch { hasShared = false; }
+    if (hasShared) {
+        assert.ok(/ov-chat-from-rs ov-chat-from-icon[^>]*><svg/.test(html), 'RobotStreamer is drawn as an icon');
+        assert.ok(/ov-chat-from-kick ov-chat-from-icon[^>]*><svg/.test(html), 'Kick is drawn as its logo');
+        assert.ok(/ov-chat-from-ov ov-chat-from-icon[^>]*><svg/.test(html), 'OpenVibe is drawn as its mark');
+        assert.ok(/<span class="ov-sr">RS<\/span>/.test(html), 'the label stays for screen readers');
+    } else {
+        assert.ok(/ov-chat-from-rs"[^>]*>RS</.test(html), 'without openvibe-shared the label stands in');
+    }
+}

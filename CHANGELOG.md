@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.1 — 2026-12-18
+
+- Chat blocks draw each platform's mark as OpenVibe.Live's chat does: RobotStreamer as the robot glyph in Live's RS blue, OpenVibe as its mark, Kick, Twitch, YouTube and Discord as their logos (openvibe-shared, an optional peer; the text label stays for screen readers and stands in without Shared).
+
 ## 1.12.0 — 2026-12-18
 
 - Chat blocks: a chip for where each line was said (RS, OV, Kick …) (#406)
