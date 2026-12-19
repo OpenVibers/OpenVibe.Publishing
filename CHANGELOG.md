@@ -4,6 +4,10 @@ All notable changes to `openvibe-publishing`. Versions follow [semver](https://s
 breaking change to any exported function, table layout, reason code or document shape is a new
 major (a minor while 0.x). A release is the git tag `vX.Y.Z`; consumers pin the tag's tarball.
 
+## 1.11.1 — 2026-12-18
+
+- **Rich block fixes:** emit each row once in feeds and search, and reject incomplete rows or nested blocks that would not render.
+
 ## 1.11.0 — 2026-12-18
 
 - **Rich blocks for posts and pages:** four new blocks, written as plain rows like `timeline` and `infobox`, rendered on the

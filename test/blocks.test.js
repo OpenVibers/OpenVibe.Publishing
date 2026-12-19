@@ -1,9 +1,7 @@
 'use strict';
 const assert = require('assert');
-const blocks = require('../lib/blocks');
-const { suite } = require('./helpers/db');
-
-const { test, run } = suite();
+const blocks = require('openvibe-publishing/blocks');
+const { test } = require('node:test');
 
 const MED = 'med_01J8ZQ4X3M000000000000000A';
 const MED2 = 'med_01J8ZQ4X3M000000000000000B';
@@ -234,7 +232,6 @@ test('serialize quotes what needs quoting and writes a bare flag', () => {
     assert.match(md, /Text with "quotes"/);
 });
 
-run();
 
 // render() is safe on its own: an embed that is not http(s) is never a link (a caller may skip validate()).
 {
@@ -259,7 +256,6 @@ run();
 }
 
 
-// 1.11.0: the rich blocks render from plain rows, validate their rows, and read as text.
 test('the stats, cards, steps and chat blocks render, validate and read as text', () => {
     const md = [
         ':::stats{title="Then and now"}\nVisitors a day: 741 → 3,900 (×5)\nRepositories: 77\n:::',
@@ -280,11 +276,68 @@ test('the stats, cards, steps and chat blocks render, validate and read as text'
     assert.match(html, /ov-chat-text">I had an agent analyzed it/);
     assert.match(html, /ov-chat-event"><time class="ov-chat-when">9:56 pm<\/time><span class="ov-chat-pill">Banned from the channel/);
     assert.match(html, /ov-chat-source">Chat log/);
-    const text = blocks.toText(tree);
-    for (const s of ['Visitors a day: 741 → 3,900 (×5)', 'Part 1: GPU sharing: Feature, opt-in', 'Download Link: a separate app', 'Banned from the channel']) assert.ok(text.includes(s), s);
+    assert.strictEqual(blocks.toText(tree), [
+        'Then and now', 'Visitors a day: 741 → 3,900 (×5)', 'Repositories: 77',
+        'Part by part', 'Part 1: GPU sharing: Feature, opt-in', 'Part 9: Mining: False',
+        'Download Link: a separate app', 'Pair it: with your account',
+        'Twelve minutes', '2GPSupreme · 9:45 pm: I had an agent analyzed it',
+        '9:56 pm: Banned from the channel', 'Chat log',
+    ].join('\n'));
     // rows that do not fit are named
     const bad = blocks.validate(blocks.parse(':::cards\nloud | Part 1 | Title\njust words\n:::')).errors.map((e) => e.message);
     assert.ok(bad.some((m) => /card tone/.test(m)) && bad.some((m) => /cards row/.test(m)), bad.join('; '));
     // markup in a row is text, never HTML
     assert.doesNotMatch(blocks.render(blocks.parse(':::chat\nx · 1: <img src=x onerror=alert(1)>\n:::'), {}), /<img/);
+});
+
+test('rich blocks require meaningful cells, report row numbers, and never render discarded content', () => {
+    const cases = {
+        stats: ['Label: 2', ': missing label', 'Missing value:', 'New: → 2', 'Old: 1 ->', 'Badge only: 1 → (×5)'],
+        cards: ['good | Part 1 | GPU sharing', 'good | Part 2 | ', 'good | | Missing kicker', 'bad tone | Part 3 | Title'],
+        steps: ['Download Link: open the app', 'Title with no detail', 'Missing detail:', ': missing title'],
+        chat: ['!! 9:56 pm: event only', 'just prose', 'Who: missing time', ' · 9:45 pm: missing speaker',
+            'Who · : missing time', 'Who · 9:45 pm:', '!! : missing time', '!! 9:56 pm:'],
+    };
+    for (const [kind, [valid, ...invalid]] of Object.entries(cases)) {
+        const tree = blocks.parse(':::' + kind + '\n' + [valid, ...invalid].join('\n') + '\n:::');
+        const out = blocks.validate(tree);
+        assert.strictEqual(out.ok, false, kind);
+        assert.strictEqual(out.errors.length, invalid.length, kind);
+        out.errors.forEach((error, i) => {
+            assert.strictEqual(error.path, kind);
+            assert.ok(error.message.startsWith('row ' + (i + 2) + ': '), error.message);
+        });
+        assert.strictEqual(blocks.toText(tree).split('\n').length, 1, kind);
+        assert.doesNotMatch(blocks.render(tree), /missing|only:|just prose|bad tone|Title with no detail/i, kind);
+        assert.deepStrictEqual(blocks.validate(blocks.parse(':::' + kind + '\n:::')), {
+            ok: false, errors: [{ path: kind, message: kind + ' needs at least one row' }],
+        }, kind);
+    }
+});
+
+test('only the enclosing prose block can nest other blocks', () => {
+    const rows = { stats: 'Visitors: 10', cards: 'info | Part 1 | A note', steps: 'Step: do it', chat: 'Ana · 10:45: hello' };
+    for (const [kind, row] of Object.entries(rows)) {
+        const nested = blocks.parse(':::' + kind + '\n' + row + '\n:::quote\nThis would be lost.\n:::\n:::');
+        assert.deepStrictEqual(blocks.validate(nested), {
+            ok: false, errors: [{ path: kind, message: kind + ' accepts plain rows only, not nested blocks' }],
+        });
+    }
+    const tree = blocks.parse([
+        ':::section{id="metrics"}', 'Some **intro**.',
+        ':::stats', '- Visitors — 10 -> 25 (up)', 'Raw: **not Markdown**', ':::',
+        ':::cards', 'INFO | Part 1 | A note | pipe | inside', ':::',
+        ':::steps', '1. Step — detail: intact', ':::',
+        ':::chat', 'Ana · 10:45: hi: there', '!! 10:46 · local: timeout', ':::',
+        'Closing words.', ':::',
+    ].join('\n'));
+    assert.strictEqual(blocks.validate(tree).ok, true);
+    assert.strictEqual(blocks.toText(tree), [
+        'Some intro.', 'Visitors — 10 -> 25 (up)', 'Raw: **not Markdown**',
+        'Part 1: A note: pipe | inside', 'Step — detail: intact',
+        'Ana · 10:45: hi: there', '10:46 · local: timeout', 'Closing words.',
+    ].join('\n'));
+    const html = blocks.render(tree);
+    assert.match(html, /ov-stats-from">10<.*ov-stats-value">25</);
+    assert.match(html, /ov-chat-when">10:46 · local<\/time>/);
 });
