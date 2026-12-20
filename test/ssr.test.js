@@ -85,6 +85,69 @@ test('markdown: code spans, emphasis and headings keep their meaning', () => {
     assert.strictEqual(ssr.markdownToText('[a [b](https://x.test) c'), '[a b c');
 });
 
+test('terms hook sees the completed HTML and can return mentions for JSON-LD', () => {
+    const seen = [];
+    const hook = (html, opts) => {
+        seen.push({ html, opts });
+        return { html: html.replace('</p>', ' <a href="https://openvibe.live/">OpenVibe.Live</a></p>'), mentions: [{ id: 'site:live', label: 'OpenVibe.Live', url: 'https://openvibe.live/' }] };
+    };
+    const src = 'Use **Connect** and `Connect` in code.\n\n- Connect too';
+    const detail = ssr.renderMarkdownWithTerms(src, { rel: 'noopener', headingShift: 0, terms: hook });
+    assert.strictEqual(seen.length, 1, 'the hook runs once on the full HTML');
+    assert.strictEqual(seen[0].opts.rel, 'noopener');
+    assert.strictEqual(seen[0].opts.headingShift, 0);
+    assert.match(seen[0].html, /<strong>Connect<\/strong>.*<code>Connect<\/code>/);
+    assert.match(seen[0].html, /<ul><li>Connect too<\/li><\/ul>/);
+    assert.strictEqual(detail.html, hook(seen[0].html, seen[0].opts).html);
+    assert.deepStrictEqual(detail.mentions, [{ id: 'site:live', label: 'OpenVibe.Live', url: 'https://openvibe.live/' }]);
+    assert.strictEqual(ssr.renderMarkdown(src, { terms: { linkHtml: (html) => html.replace('Connect', 'Linked') } }).includes('Linked'), true, 'an object with linkHtml works too');
+    // A stateful object hook keeps its receiver: extracting linkHtml and calling it bare loses `this`.
+    const stateful = {
+        calls: 0,
+        linkHtml(html, opts) {
+            this.calls += 1;
+            return { html: html.replace('Connect', `<a data-call="${this.calls}" rel="${opts.rel}">Connect</a>`), mentions: [{ id: 'stateful' }] };
+        },
+    };
+    const statefulOut = ssr.renderMarkdownWithTerms('Connect', { terms: stateful, rel: 'noopener' });
+    assert.strictEqual(stateful.calls, 1);
+    assert.match(statefulOut.html, /data-call="1" rel="noopener"/);
+    assert.deepStrictEqual(statefulOut.mentions, [{ id: 'stateful' }]);
+
+    // The documented Shared adapter uses the package's real linker: the compiled matcher reaches
+    // OVTerms.linkHtml, including its section boundary for a shifted heading level.
+    const OVTerms = require('openvibe-shared/ov-terms');
+    const matcher = OVTerms.compile([{ id: 'connect', label: 'OpenVibe Connect', aliases: ['Connect'], url: 'https://connect.openvibe.link/' }]);
+    const sharedSrc = '# First section\n\nWe use Connect once here and talk a lot.\n\n# Second section\n\nWe also use Connect twice here and talk more.\n\n> Connect stays quoted.\n\n`Connect` stays code.\n\n[Connect](https://example.org) stays a link.';
+    const sharedOut = ssr.renderMarkdownWithTerms(sharedSrc, {
+        headingShift: 2, terms: ssr.createSharedTermsHook(OVTerms, { matcher, density: 0 }),
+    });
+    assert.strictEqual((sharedOut.html.match(/class="ov-term"/g) || []).length, 2, 'headingShift 2 keeps both sections linkable');
+    assert.match(sharedOut.html, /<h3>First section<\/h3>/);
+    assert.match(sharedOut.html, /<h3>Second section<\/h3>/);
+    assert.match(sharedOut.html, /We use <a class="ov-term" href="https:\/\/connect\.openvibe\.link\/"[^>]*>Connect<\/a> once here/);
+    assert.match(sharedOut.html, /We also use <a class="ov-term" href="https:\/\/connect\.openvibe\.link\/"[^>]*>Connect<\/a> twice here/);
+    assert.match(sharedOut.html, /<blockquote><p>Connect stays quoted\.<\/p><\/blockquote>/, 'quotes stay intact');
+    assert.match(sharedOut.html, /<code>Connect<\/code> stays code\./, 'code stays intact');
+    assert.match(sharedOut.html, /<a href="https:\/\/example\.org" rel="nofollow ugc noopener">Connect<\/a> stays a link\./, 'existing links stay intact');
+    assert.deepStrictEqual(sharedOut.mentions.map((term) => [term.id, term.label, term.url]), [['connect', 'OpenVibe Connect', 'https://connect.openvibe.link/']]);
+    const stringShift = ssr.renderMarkdownWithTerms(sharedSrc, {
+        headingShift: '2', terms: ssr.createSharedTermsHook(OVTerms, { matcher, density: 0 }),
+    });
+    assert.strictEqual((stringShift.html.match(/class="ov-term"/g) || []).length, 2, 'string headingShift derives the actual h6 section boundary');
+    assert.match(stringShift.html, /<h6>First section<\/h6>/);
+    assert.match(stringShift.html, /<h6>Second section<\/h6>/);
+    assert.match(stringShift.html, /We use <a class="ov-term"[^>]*>Connect<\/a> once here/);
+    assert.match(stringShift.html, /We also use <a class="ov-term"[^>]*>Connect<\/a> twice here/);
+    assert.throws(() => ssr.createSharedTermsHook({}, { matcher }), /shared terms linker with linkHtml is required/);
+    assert.throws(() => ssr.createSharedTermsHook(OVTerms, {}), /compiled terms matcher is required/);
+
+    assert.strictEqual(ssr.renderMarkdown('plain'), '<p>plain</p>');
+    assert.deepStrictEqual(ssr.renderMarkdownWithTerms('plain').mentions, []);
+    assert.throws(() => ssr.renderMarkdown('x', { terms: {} }), /terms must be a function/);
+    assert.throws(() => ssr.renderMarkdown('x', { terms: () => ({ nope: true }) }), /terms hook must return/);
+});
+
 test('markdownToText and wordCount', () => {
     assert.strictEqual(ssr.markdownToText('# Hi\n\nSome **bold** [link](https://x.test).\n\n```\ncode\n```'), 'Hi Some bold link. code');
     assert.strictEqual(ssr.markdownToText('one two three four', 10), 'one two…');

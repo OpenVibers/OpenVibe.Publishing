@@ -1,6 +1,6 @@
 {
   "name": "openvibe-publishing",
-  "version": "1.12.3",
+  "version": "1.13.0",
   "description": "Shared publishing packages for the OpenVibe publication products, on PostgreSQL through openvibe-sdk/db: revisions, scheduling, taxonomy, citations, media attachments, discussion references, the SEO indexability gate, authorship, index hooks, SSR helpers, the ingest chassis (Sources client, change cursor, signed event consumer, normalisers, PSL) and the publication glue. Packages, not an authority.",
   "main": "index.js",
   "exports": {
@@ -56,7 +56,7 @@
     "@electric-sql/pglite": "^0.5.8",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
-    "openvibe-contracts": "https://git.openvibe.codes/api/v1/repos/openvibers/openvibe.contracts/archive/v0.477.0.tar.gz",
+    "openvibe-contracts": "https://git.openvibe.codes/api/v1/repos/openvibers/openvibe.contracts/archive/v0.478.0.tar.gz",
     "openvibe-sdk": "https://git.openvibe.codes/api/v1/repos/openvibers/openvibe.sdk/archive/v0.227.0.tar.gz",
     "openvibe-shared": "https://git.openvibe.codes/api/v1/repos/openvibers/openvibe.shared/archive/v4.472.0.tar.gz",
     "pg": "^8.23.0"
