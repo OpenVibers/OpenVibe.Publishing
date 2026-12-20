@@ -109,4 +109,44 @@ test('url defaults to the canonical, so an explicit url wins', () => {
     assert.doesNotMatch(own, /"url":"https:\/\/openvibe\.news\/a\/original"/);
 });
 
+const TERMS = {
+    terms: [
+        { id: 'live', label: 'OpenVibe.Live', url: 'https://live.openvibe.video', summary: 'Live streaming on OpenVibe.' },
+        { id: 'connect', label: 'Connect', url: 'https://connect.openvibe.link', kind: 'site' },
+    ],
+    version: '7',
+};
+
+test('the terms hook links the registry terms over the body and adds the mentions JSON-LD', () => {
+    const out = renderDocument(doc({ body: '<h1>A story</h1><p>Stream on OpenVibe.Live.</p>', terms: TERMS }));
+    assert.match(out, /<a class="ov-term" href="https:\/\/live\.openvibe\.video" data-ov-term="live"/);
+    assert.match(out, /"@type":"DefinedTerm"/);
+    assert.match(out, /"name":"OpenVibe\.Live"/);
+    assert.match(out, /"url":"https:\/\/live\.openvibe\.video"/);
+    assert.match(out, /"description":"Live streaming on OpenVibe\."/);
+});
+
+test('the density rule holds: one link per 60 words unless the site asks for more', () => {
+    const body = '<p>Stream on OpenVibe.Live. Use Connect to send a file.</p>';
+    const one = renderDocument(doc({ body, terms: TERMS }));
+    assert.match(one, /data-ov-term="live"/);
+    assert.doesNotMatch(one, /data-ov-term="connect"/);
+    const both = renderDocument(doc({ body, terms: { ...TERMS, density: 1 } }));
+    assert.match(both, /data-ov-term="live"/);
+    assert.match(both, /data-ov-term="connect"/);
+});
+
+test('the page is its own subject: a term listed as self is not linked', () => {
+    const out = renderDocument(doc({ body: '<p>Stream on OpenVibe.Live.</p>', terms: { ...TERMS, self: ['live'] } }));
+    assert.doesNotMatch(out, /data-ov-term="live"/);
+});
+
+test('a quoted mention stays verbatim, and a linker that fails never breaks the page', () => {
+    const quoted = renderDocument(doc({ body: '<blockquote>Connect</blockquote>', terms: TERMS }));
+    assert.doesNotMatch(quoted, /data-ov-term="connect"/);
+    assert.match(quoted, /<blockquote>Connect<\/blockquote>/);
+    const broken = renderDocument(doc({ body: '<p>Connect</p>', terms: { matcher: { byId: new Map(), goto: null } } }));
+    assert.match(broken, /<p>Connect<\/p>/);
+});
+
 run();
