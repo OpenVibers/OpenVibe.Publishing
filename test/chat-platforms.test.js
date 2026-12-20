@@ -19,9 +19,14 @@ const html = blocks.render(blocks.parse(src));
 const chip = (p, label) => `<span class="ov-chat-from ov-chat-from-${p}(?: ov-chat-from-icon)?" title="[^"]+">(?:<svg[\\s\\S]*?<\\/svg><span class="ov-sr">)?${label}(?:<\\/span>)?<\\/span>`;
 assert.match(html, new RegExp(chip('rs', 'RS') + '<b class="ov-chat-who">2GPSupreme<\\/b>'));
 assert.match(html, new RegExp(chip('rs', 'RS') + '<b class="ov-chat-who">anon35005809<\\/b>'), 'the relay prefix form');
-assert.match(html, new RegExp(chip('ov', 'OV') + '<b class="ov-chat-who">Maticus<\\/b>'));
+assert.match(html, new RegExp(chip('ov', 'OV') + '<b class="ov-chat-who"><a class="ov-chat-who-link" href="https://openvibe\\.chat/logs/u/Maticus">Maticus<\\/a><\\/b>')), 'an OpenVibe speaker links to their public chat log page';
 assert.match(html, new RegExp(chip('kick', 'Kick') + '<b class="ov-chat-who">loulz<\\/b>'));
 assert.match(html, /<b class="ov-chat-who">Someone \(Myspace\)<\/b>/, 'an unknown tag is part of the name');
+// plan-relay-log-1219 item 5 guards: untagged single-token names link; relay platforms and spaced names do not.
+const linked = blocks.render(blocks.parse(':::chat\nplainname · 1:00 am: hi\nMary Jane · 1:01 am: hey\n:::'));
+assert.ok(linked.includes('href="https://openvibe.chat/logs/u/plainname"'), 'an untagged single-token speaker links');
+assert.ok(!/logs\/u\/Mary/.test(linked), 'a spaced display name does not link');
+assert.ok(!/logs\/u\/2GPSupreme/.test(html) && !/logs\/u\/loulz/.test(html), 'relay speakers do not link to an OpenVibe log page');
 assert.strictEqual((html.match(/class="ov-chat-from /g) || []).length, 4);
 assert.ok(!/ov-chat-from/.test(html.split('ov-chat-event')[1].split('</li>')[0]), 'an event has no chip');
 const text = blocks.toText(blocks.parse(src));

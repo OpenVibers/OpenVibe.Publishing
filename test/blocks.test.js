@@ -272,7 +272,7 @@ test('the stats, cards, steps and chat blocks render, validate and read as text'
     assert.match(html, /ov-card ov-card-good"><span class="ov-card-kicker">Part 1<\/span><span class="ov-card-title">GPU sharing/);
     assert.match(html, /ov-card-bad/);
     assert.match(html, /<li class="ov-step"><span class="ov-step-title">Download Link<\/span><span class="ov-step-detail">a separate app/);
-    assert.match(html, /ov-chat-who">2GPSupreme<\/b><time class="ov-chat-when">9:45 pm<\/time>/);
+    assert.match(html, /ov-chat-who"><a class="ov-chat-who-link" href="https:\/\/openvibe\.chat\/logs\/u\/2GPSupreme">2GPSupreme<\/a><\/b><time class="ov-chat-when">9:45 pm<\/time>/);
     assert.match(html, /ov-chat-text">I had an agent analyzed it/);
     assert.match(html, /ov-chat-event"><time class="ov-chat-when">9:56 pm<\/time><span class="ov-chat-pill">Banned from the channel/);
     assert.match(html, /ov-chat-source">Chat log/);
