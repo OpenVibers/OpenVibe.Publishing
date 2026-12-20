@@ -18,11 +18,12 @@ const html = blocks.render(blocks.parse(src));
 // 1.12.1: the chip holds the platform's mark when openvibe-shared is installed, its label otherwise (either way the label is in it)
 const chip = (p, label) => `<span class="ov-chat-from ov-chat-from-${p}(?: ov-chat-from-icon)?" title="[^"]+">(?:<svg[\\s\\S]*?<\\/svg><span class="ov-sr">)?${label}(?:<\\/span>)?<\\/span>`;
 const who = (name, href) => `<a class="ov-chat-who" href="${href}">${name}</a>`;
+const plain = (name) => `<span class="ov-chat-who">${name}</span>`;
 assert.match(html, new RegExp(chip('rs', 'RS') + who('2GPSupreme', 'https://openvibe.chat/logs/u/2GPSupreme\\?platform=rs')));
 assert.match(html, new RegExp(chip('rs', 'RS') + who('anon35005809', 'https://openvibe.chat/logs/u/anon35005809\\?platform=rs')), 'the relay prefix form');
-assert.match(html, new RegExp(chip('ov', 'OV') + who('Maticus', 'https://openvibe.chat/logs/u/Maticus')), 'an OpenVibe account links without a relay filter');
+assert.match(html, new RegExp(chip('ov', 'OV') + plain('Maticus')), 'an unverified native name stays plain');
 assert.match(html, new RegExp(chip('kick', 'Kick') + who('loulz', 'https://openvibe.chat/logs/u/loulz\\?platform=kick')));
-assert.match(html, new RegExp(who('Someone \\(Myspace\\)', 'https://openvibe.chat/logs/u/Someone%20\\(Myspace\\)')), 'an unknown tag is part of the name and links plainly');
+assert.match(html, new RegExp(plain('Someone \\(Myspace\\)')), 'an unknown tag is part of the name and stays plain');
 assert.strictEqual((html.match(/class="ov-chat-from /g) || []).length, 4);
 assert.ok(!/ov-chat-from/.test(html.split('ov-chat-event')[1].split('</li>')[0]), 'an event has no chip');
 const text = blocks.toText(blocks.parse(src));
