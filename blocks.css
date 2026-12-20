@@ -148,7 +148,8 @@
 .ov-chat-line::before, .ov-chat-event::before { content: ""; position: absolute; left: -18px; top: 13px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent, #3b82f6); box-shadow: 0 0 0 3px var(--bg-card, #131c2e); }
 .ov-chat-event::before { background: var(--danger, #f43f5e); }
 .ov-chat-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
-.ov-chat-who { color: var(--accent, #3b82f6); font-weight: 800; }
+.ov-chat-who { color: var(--accent, #3b82f6); font-weight: 800; text-decoration: none; }
+.ov-chat-who:hover, .ov-chat-who:focus-visible { text-decoration: underline; }
 /* 1.12.0: where a line was said. Brand-tinted chips, quiet in both themes. */
 .ov-chat-from { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 6px; font-size: .68rem; font-weight: 800; letter-spacing: .04em; line-height: 1.5; text-transform: none; border: 1px solid currentColor; }
 .ov-chat-from-rs { color: #4fc3f7; background: color-mix(in srgb, #4fc3f7 16%, transparent); }   /* Live's RobotStreamer blue */
