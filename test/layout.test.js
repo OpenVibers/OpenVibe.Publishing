@@ -20,6 +20,7 @@ const doc = (extra = {}) => ({
     ...extra,
 });
 const count = (s, re) => (s.match(re) || []).length;
+const jsonLdBlocks = (s) => [...s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 
 test('renderDocument composes one whole document through openvibe-shared/shell', () => {
     const out = renderDocument(doc());
@@ -120,10 +121,20 @@ const TERMS = {
 test('the terms hook links the registry terms over the body and adds the mentions JSON-LD', () => {
     const out = renderDocument(doc({ body: '<h1>A story</h1><p>Stream on OpenVibe.Live.</p>', terms: TERMS }));
     assert.match(out, /<a class="ov-term" href="https:\/\/live\.openvibe\.video" data-ov-term="live"/);
-    assert.match(out, /"@type":"DefinedTerm"/);
-    assert.match(out, /"name":"OpenVibe\.Live"/);
-    assert.match(out, /"url":"https:\/\/live\.openvibe\.video"/);
-    assert.match(out, /"description":"Live streaming on OpenVibe\."/);
+    const blocks = jsonLdBlocks(out);
+    assert.ok(!blocks.some((n) => n['@type'] === 'DefinedTerm'), 'terms are not orphan DefinedTerm blocks');
+    assert.ok(blocks.some((n) => n['@type'] === 'NewsArticle'), 'the caller JSON-LD is kept');
+    const page = blocks.find((n) => n['@type'] === 'WebPage' && Array.isArray(n.mentions));
+    assert.ok(page, 'the page WebPage node carries the terms under mentions');
+    assert.equal(page['@context'], 'https://schema.org');
+    assert.equal(page.url, 'https://openvibe.news/a/original');
+    assert.equal(page.name, 'A story · OpenVibe.News');
+    const term = page.mentions.find((t) => t.name === 'OpenVibe.Live');
+    assert.ok(term, 'the mentioned term is named');
+    assert.deepEqual(term, {
+        '@type': 'DefinedTerm', name: 'OpenVibe.Live', url: 'https://live.openvibe.video',
+        description: 'Live streaming on OpenVibe.',
+    });
 });
 
 test('the density rule holds: one link per 60 words unless the site asks for more', () => {
@@ -145,8 +156,11 @@ test('a quoted mention stays verbatim, and a linker that fails never breaks the 
     const quoted = renderDocument(doc({ body: '<blockquote>Connect</blockquote>', terms: TERMS }));
     assert.doesNotMatch(quoted, /data-ov-term="connect"/);
     assert.match(quoted, /<blockquote>Connect<\/blockquote>/);
-    const broken = renderDocument(doc({ body: '<p>Connect</p>', terms: { matcher: { byId: new Map(), goto: null } } }));
+    const brokenMatcher = { size: 1, get goto() { throw new Error('linker failed'); } };
+    const broken = renderDocument(doc({ body: '<p>Connect</p>', terms: { matcher: brokenMatcher } }));
     assert.match(broken, /<p>Connect<\/p>/);
+    assert.doesNotMatch(broken, /data-ov-term/);
+    assert.ok(!jsonLdBlocks(broken).some((n) => n.mentions), 'a broken linker adds no mentions');
 });
 
 run();

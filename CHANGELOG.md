@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **`openvibe-publishing/layout` terms hook:** `renderDocument(o)` accepts an optional `terms` linker (registry terms or a compiled matcher) that links terms in the body and adds the mentioned terms under `mentions` on a schema.org `WebPage` JSON-LD node. `openvibe-shared/ov-terms` (Shared ≥ 4.469.0) is loaded only when `terms` is passed.
+
 ## 1.13.0 — 2026-12-19
 
 - Give the Markdown renderer a terms linker hook (#417)
