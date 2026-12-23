@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.14.1 — 2026-12-22
+
+- `[[ai:ChatGPT]]` in a post's words, cards and timelines is that app's name with its logo in front of it, and a chat line from an AI app has that logo as its chip.
+- A quoted chat line opens the line itself: `who · [Dec 22, 2:52 pm](https://…): words` makes the time a link. A timeline's time can do the same.
+- Quoted lines from different days are drawn apart: the thread breaks and says "5 days later". It reads the dates that are already there.
+
 ## 1.13.0 — 2026-12-19
 
 - Give the Markdown renderer a terms linker hook (#417)

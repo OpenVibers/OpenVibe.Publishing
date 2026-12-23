@@ -110,6 +110,9 @@
 .ov-timeline-item { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 7px 0 7px 24px; }
 .ov-timeline-item::before { content: ""; position: absolute; left: 0; top: 13px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg-card, #131c2e); box-shadow: inset 0 0 0 3px var(--accent, #3b82f6); }
 .ov-timeline-when { min-width: 3.4em; font-weight: 700; color: var(--accent, #3b82f6); font-variant-numeric: tabular-nums; }
+.ov-timeline-item a.ov-timeline-open { position: relative; border: 0; box-shadow: none; background: none; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent, #3b82f6) 45%, transparent); text-underline-offset: .22em; }
+.ov-timeline-open::after { content: ''; position: absolute; inset: -.55rem -.35rem; }
+.ov-timeline-open:hover, .ov-timeline-open:focus-visible { text-decoration-color: var(--accent, #3b82f6); }
 .ov-timeline-text { min-width: 0; }
 
 /* ── 1.11.0 rich blocks: number cards, toned tiles, numbered steps, a chat log. One column on a phone, more as it widens. ── */
@@ -170,7 +173,16 @@
 .ov-ai-ic { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: .32em; vertical-align: -.2em; border-radius: .36em; background: color-mix(in srgb, currentColor 12%, transparent); }
 .ov-ai-ic svg { width: .86em; height: .86em; display: block; }
 .ov-chat-when { color: var(--text-muted, #7386a3); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A quoted line whose time opens it in the log. The hit area is taller than the words. */
+.ov-chat .ov-chat-head a.ov-chat-open { position: relative; color: var(--text-muted, #7386a3); border: 0; box-shadow: none; background: none; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: .22em; }
+.ov-chat-open::after { content: ''; position: absolute; inset: -.55rem -.35rem; }
+.ov-chat .ov-chat-head a.ov-chat-open:hover, .ov-chat .ov-chat-head a.ov-chat-open:focus-visible { color: var(--text-primary, #e6edf7); text-decoration-color: currentColor; }
 .ov-chat-text { align-self: flex-start; max-width: 100%; padding: 9px 13px; border: 1px solid var(--border, #1f2d47); border-radius: 4px 14px 14px 14px; background: color-mix(in srgb, var(--text-primary, #e6edf7) 5%, transparent); overflow-wrap: anywhere; line-height: 1.4; }
+/* Another day: the thread stops, breaks into dots, and says how much later it went on */
+.ov-chat ol li.ov-chat-gap { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; min-height: 58px; margin: 0; }
+.ov-chat ol li.ov-chat-gap::before { content: ''; position: absolute; left: -18px; top: 0; bottom: -10px; width: 10px; background: radial-gradient(circle, color-mix(in srgb, var(--warning, #f59e0b) 75%, transparent) 1.4px, transparent 2px) center top / 10px 8px repeat-y, var(--bg-card, #131c2e); }
+.ov-chat ol li.ov-chat-gap::after { content: ''; flex: 1; height: 0; border-top: 1px dashed color-mix(in srgb, var(--warning, #f59e0b) 45%, transparent); }
+.ov-chat-gap span { padding: 5px 13px; border: 1px solid color-mix(in srgb, var(--warning, #f59e0b) 42%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--warning, #f59e0b) 14%, var(--bg-card, transparent)); color: color-mix(in srgb, var(--warning, #f59e0b) 82%, var(--text-primary, #e6edf7)); font-size: .8rem; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
 .ov-chat-event { flex-direction: row; align-items: center; gap: 10px; }
 .ov-chat-pill { padding: 6px 12px; border-radius: 9px; background: var(--danger, #f43f5e); color: #1a0508; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; font-size: .85rem; }
 .ov-chat-source { margin: 10px 0 0; color: var(--text-muted, #7386a3); font-size: .82rem; }
