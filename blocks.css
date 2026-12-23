@@ -161,6 +161,14 @@
 .ov-chat-from-twitch { color: #a970ff; background: color-mix(in srgb, #9146ff 14%, transparent); }
 .ov-chat-from-youtube { color: #ff4e45; background: color-mix(in srgb, #ff0000 12%, transparent); }
 .ov-chat-from-discord { color: #7983f5; background: color-mix(in srgb, #5865f2 14%, transparent); }
+/* An AI app: its maker's logo in the text's own color, and in the words of a post the logo stands in front of the name */
+.ov-chat-from-chatgpt { color: var(--text-primary, #e6edf7); background: color-mix(in srgb, var(--text-primary, #e6edf7) 10%, transparent); border-color: color-mix(in srgb, var(--text-primary, #e6edf7) 34%, transparent); }
+.ov-chat-from-grok { color: var(--text-primary, #e6edf7); background: color-mix(in srgb, var(--text-primary, #e6edf7) 10%, transparent); border-color: color-mix(in srgb, var(--text-primary, #e6edf7) 34%, transparent); }
+.ov-chat-from-claude { color: #d97757; background: color-mix(in srgb, #d97757 14%, transparent); }
+.ov-chat-from-gemini { color: #5b8def; background: color-mix(in srgb, #5b8def 14%, transparent); }
+.ov-ai-name { white-space: nowrap; font-weight: 700; }
+.ov-ai-ic { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: .32em; vertical-align: -.2em; border-radius: .36em; background: color-mix(in srgb, currentColor 12%, transparent); }
+.ov-ai-ic svg { width: .86em; height: .86em; display: block; }
 .ov-chat-when { color: var(--text-muted, #7386a3); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ov-chat-text { align-self: flex-start; max-width: 100%; padding: 9px 13px; border: 1px solid var(--border, #1f2d47); border-radius: 4px 14px 14px 14px; background: color-mix(in srgb, var(--text-primary, #e6edf7) 5%, transparent); overflow-wrap: anywhere; line-height: 1.4; }
 .ov-chat-event { flex-direction: row; align-items: center; gap: 10px; }
