@@ -2,7 +2,7 @@
 
 ## 1.15.1 — 2026-12-23
 
-- Every link the block renderer writes is checked by the renderer itself, not only an embed's: an image credit's author and licence links, a section's byline, a patch-notes commit, the reactions form and a picture's or recording's address. One rule for all of them and for Markdown links (`ssr.safeHref`: http(s), mailto, a path on this site or `#`). Anything else keeps its words and loses the link: a credit or byline is plain text, a commit is its plain hash, a picture or recording says it is no longer available, and a signed-in reader sees the counts with no form. `media.figureHtml` follows the same rule. Links Blog and Wiki pass today are unchanged.
+- Every link the block renderer writes is checked by the renderer itself, not only an embed's: an image credit's author and licence links, a section's byline, a patch-notes commit, the reactions form and a picture's or recording's address. One rule for all of them and for Markdown links (`ssr.safeHref`: http(s), mailto, a path on this site or `#`, with no tab, newline or other control character, since a browser drops those and `/<tab>/x.example` would be another site). Anything else keeps its words and loses the link: a credit or byline is plain text, a commit is its plain hash, a picture or recording says it is no longer available, and a signed-in reader sees the counts with no form. `media.figureHtml` follows the same rule. Links Blog and Wiki pass today are unchanged.
 
 ## 1.15.0 — 2026-12-22
 

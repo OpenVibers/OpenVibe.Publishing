@@ -8,7 +8,10 @@ const { renderMarkdown, safeHref } = require('../lib/ssr');
 
 const MED = 'med_01HZY4K8Q2M3N4P5R6S7T8V9W0';
 const SUBJ = 'usr_01HZY4K8Q2M3N4P5R6S7T8V9W0';
-const BAD = ['javascript:alert(1)', ' javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,<b>x</b>', 'vbscript:x', '//evil.example/x', 42, null];
+// A browser drops a tab, a newline or a carriage return anywhere in an address, so "/\t/evil.example" is
+// "//evil.example": another site, where the reactions form would send its CSRF token.
+const BAD = ['javascript:alert(1)', ' javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,<b>x</b>', 'vbscript:x', '//evil.example/x',
+    '/\t/evil.example/x', '/\n/evil.example/x', '/\r\\evil.example/x', '/\u0000/x', 42, null];
 const source = [
     ':::figure{src="' + MED + '" alt="A cat"}\n:::',
     ':::section{id="one" by="' + SUBJ + '" react}\n## One\nWords.\n:::',
@@ -29,7 +32,8 @@ for (const bad of BAD) {
     const html = page(bad);
     const label = JSON.stringify(bad);
     assert.doesNotMatch(html, /(href|src|action)="\s*(javascript|data|vbscript):/i, label);
-    assert.doesNotMatch(html, /(href|src|action)="\/\//, label);
+    assert.doesNotMatch(html, /(href|src|action)="\/[\t\n\r]*[/\\]/, label);
+    assert.doesNotMatch(html, /evil\.example/, label);
     // The words stay, only the link goes.
     assert.match(html, /<span class="ov-media-credit">Jane · CC BY 4\.0<\/span>|This media is no longer available\./, label);
     assert.match(html, /<p class="ov-section-by">by Ana<\/p>/, label);
