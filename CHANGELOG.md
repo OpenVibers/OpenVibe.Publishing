@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.1 — 2026-12-23
+
+- Every link the block renderer writes is checked by the renderer itself, not only an embed's: an image credit's author and licence links, a section's byline, a patch-notes commit, the reactions form and a picture's or recording's address. One rule for all of them and for Markdown links (`ssr.safeHref`: http(s), mailto, a path on this site or `#`). Anything else keeps its words and loses the link: a credit or byline is plain text, a commit is its plain hash, a picture or recording says it is no longer available, and a signed-in reader sees the counts with no form. `media.figureHtml` follows the same rule. Links Blog and Wiki pass today are unchanged.
+
 ## 1.15.0 — 2026-12-22
 
 - **A recording in a post:** `:::audio{src="med_…" by="…" when="…" seconds="18" peaks="…"}` with the words as its body. The words are always in the page. When every line starts with its time (`0:04 words`), pressing a line plays from there and the line being said is lit. `openvibe-publishing/blocks-audio.js` is the player a site loads (one recording at a time, keyboard and phone); without it the browser's own player shows.
