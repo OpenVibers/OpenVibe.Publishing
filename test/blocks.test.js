@@ -261,7 +261,7 @@ test('the stats, cards, steps and chat blocks render, validate and read as text'
         ':::stats{title="Then and now"}\nVisitors a day: 741 → 3,900 (×5)\nRepositories: 77\n:::',
         ':::cards{title="Part by part"}\ngood | Part 1 | GPU sharing | Feature, opt-in\nbad | Part 9 | Mining | False\n:::',
         ':::steps\nDownload Link: a separate app\nPair it: with your account\n:::',
-        ':::chat{title="Twelve minutes" source="Chat log"}\n2GPSupreme · 9:45 pm: I had an agent analyzed it\n!! 9:56 pm: Banned from the channel\n:::',
+        ':::chat{title="Twelve minutes" source="Chat log"}\nLoudViewer · 9:45 pm: I had an agent analyzed it\n!! 9:56 pm: Banned from the channel\n:::',
     ].join('\n\n');
     const tree = blocks.parse(md);
     assert.deepEqual(blocks.validate(tree).errors, []);
@@ -272,7 +272,7 @@ test('the stats, cards, steps and chat blocks render, validate and read as text'
     assert.match(html, /ov-card ov-card-good"><span class="ov-card-kicker">Part 1<\/span><span class="ov-card-title">GPU sharing/);
     assert.match(html, /ov-card-bad/);
     assert.match(html, /<li class="ov-step"><span class="ov-step-title">Download Link<\/span><span class="ov-step-detail">a separate app/);
-    assert.match(html, /ov-chat-who">2GPSupreme<\/b><time class="ov-chat-when">9:45 pm<\/time>/);
+    assert.match(html, /ov-chat-who">LoudViewer<\/b><time class="ov-chat-when">9:45 pm<\/time>/);
     assert.match(html, /ov-chat-text">I had an agent analyzed it/);
     assert.match(html, /ov-chat-event"><time class="ov-chat-when">9:56 pm<\/time><span class="ov-chat-pill">Banned from the channel/);
     assert.match(html, /ov-chat-source">Chat log/);
@@ -280,7 +280,7 @@ test('the stats, cards, steps and chat blocks render, validate and read as text'
         'Then and now', 'Visitors a day: 741 → 3,900 (×5)', 'Repositories: 77',
         'Part by part', 'Part 1: GPU sharing: Feature, opt-in', 'Part 9: Mining: False',
         'Download Link: a separate app', 'Pair it: with your account',
-        'Twelve minutes', '2GPSupreme · 9:45 pm: I had an agent analyzed it',
+        'Twelve minutes', 'LoudViewer · 9:45 pm: I had an agent analyzed it',
         '9:56 pm: Banned from the channel', 'Chat log',
     ].join('\n'));
     // rows that do not fit are named
