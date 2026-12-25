@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.16.0 — 2026-12-24
+
+- Chat block: a covered name is one solid bar (#462)
+
+## 1.15.0 — 2026-12-22
+
+- **A recording in a post:** `:::audio{src="med_…" by="…" when="…" seconds="18" peaks="…"}` with the words as its body. The words are always in the page. When every line starts with its time (`0:04 words`), pressing a line plays from there and the line being said is lit. `openvibe-publishing/blocks-audio.js` is the player a site loads (one recording at a time, keyboard and phone); without it the browser's own player shows.
+
 ## 1.14.1 — 2026-12-22
 
 - `[[ai:ChatGPT]]` in a post's words, cards and timelines is that app's name with its logo in front of it, and a chat line from an AI app has that logo as its chip.

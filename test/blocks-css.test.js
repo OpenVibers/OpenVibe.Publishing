@@ -38,7 +38,7 @@ t.test('every callout tone has its own rule', () => {
 });
 
 t.test('the sheet uses the shared theme tokens only, each with a fallback, and no site class', () => {
-    const allowed = new Set(['--accent', '--border', '--border-light', '--bg-card', '--bg-tertiary', '--text-primary', '--text-secondary', '--text-muted', '--warning', '--success', '--danger', '--bg-primary', '--ovnav-real-h']);   // 1.11.0: --danger and --bg-primary are Shared theme tokens too
+    const allowed = new Set(['--accent', '--ov-audio-at', '--border', '--border-light', '--bg-card', '--bg-tertiary', '--text-primary', '--text-secondary', '--text-muted', '--warning', '--success', '--danger', '--bg-primary', '--ovnav-real-h']);   // 1.11.0: --danger and --bg-primary are Shared theme tokens too
     Array.from(css.matchAll(/var\(\s*(--[a-z0-9-]+)\s*([,)])/g)).forEach(([, name, next]) => {
         assert.ok(allowed.has(name), `${name} is not a shared theme token`);
         assert.strictEqual(next, ',', `${name} needs a fallback`);
