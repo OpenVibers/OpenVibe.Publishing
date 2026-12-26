@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.17.0 — 2026-12-25
+
+- Link chat-log speakers to their OpenVibe log page (#421)
+
 ## 1.16.0 — 2026-12-24
 
 - Chat block: a covered name is one solid bar (#462)
