@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.18.0 — 2026-12-25
+
+- The block renderer checks every link it writes itself (1.15.1) (#448)
+
 ## 1.17.0 — 2026-12-25
 
 - Link chat-log speakers to their OpenVibe log page (#421)
