@@ -18,6 +18,7 @@
 ## 1.13.0 — 2026-12-19
 
 - Give the Markdown renderer a terms linker hook (#417)
+- Chat blocks link a speaker to their immutable OpenVibe.Chat log page (`https://openvibe.chat/logs/u/<usr_…>`) only when the host supplies a trusted `chatSubject(row, index, node)` from its source row and independently confirms public archive eligibility with `chatPublicArchive(subject)`; authored labels, relay/guest/dot/malformed labels, ineligible accounts and missing or throwing hooks stay plain.
 
 ## 1.12.3 — 2026-12-18
 

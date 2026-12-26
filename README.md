@@ -82,6 +82,9 @@ Every module is its own entry point and can be used alone.
 | `openvibe-publishing/search-relay` | Deliver a product's queued Search documents (its `<product>_outbox` rows: one `search.index-document@1` or tombstone each) through Search's owner API with the product's service token: oldest first, older rows of a document superseded, a stale revision done, a conflict sent again one revision up, 5xx/network backoff, 429 pauses until Retry-After, other refusals logged and set aside; at most 100 a tick | — (the product's outbox) |
 | `openvibe-publishing/layout` | `renderDocument(o)`: the whole page through `openvibe-shared/shell` `page()` (≥ 2.6.0), with robots and canonical from the gate's decision (throws without one), article times, prev/next, feeds, the app icon, stylesheets, the boost marker, the body frame and the footer init; optional `terms` (`{ terms, version, self, density }` or `{ matcher, self, density }`, Shared `ov-terms` ≥ 4.469.0) links registry terms in the body and adds them under `mentions` on a schema.org `WebPage` JSON-LD node | — |
 
+
+**Chat block speaker links.** `blocks.render` links a chat speaker to their OpenVibe.Chat public log page only when the host passes both `chatSubject(row, index, node)` — the immutable `usr_…` subject from the host's own source row, never parsed from authored `Who` text — and `chatPublicArchive(subject)`, which returns true only after independently confirming from Chat's archive person result that the subject has visible public archive evidence. The destination is always the immutable `https://openvibe.chat/logs/u/<subject>` URL (never a display-name URL); everything else stays plain text. The host is responsible for matching `chatSubject` to rows it owns.
+
 `require('openvibe-publishing')` exposes all of them lazily (`.revisions`, `.seo`, `.indexHooks`,
 `.ingest`, `.publication`, `.searchFeed`, `.searchRelay`, `.layout`, …), plus `schema({ … })`, the DDL of several stores at once (below).
 
