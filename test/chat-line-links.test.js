@@ -4,7 +4,7 @@ const assert = require('assert');
 const blocks = require('../lib/blocks');
 
 const html = (md) => blocks.render(blocks.parse(md), {});
-const row = (when) => `:::chat\nGoosePilot (RS) · ${when}: honk: loudly\n:::`;
+const row = (when) => `:::chat\nGoosePilot (Kick) · ${when}: honk: loudly\n:::`;
 
 const linked = html(row('[Dec 22, 2:52 pm](https://openvibe.chat/logs/m/l21655?tz=America/Los_Angeles&a=1)'));
 assert.match(linked, /<a class="ov-chat-when ov-chat-open" href="https:\/\/openvibe\.chat\/logs\/m\/l21655\?tz=America\/Los_Angeles&amp;a=1"[^>]*><time>Dec 22, 2:52 pm<\/time><\/a>/);
@@ -19,7 +19,7 @@ assert.match(html(row('Dec 22, 2:52 pm')), /<time class="ov-chat-when">Dec 22, 2
 
 // An event line too; feeds and search read the time, not the address
 assert.match(html(':::chat\n!! [2:32 pm](https://openvibe.chat/logs/m/l1): banned\n:::'), /ov-chat-open/);
-assert.strictEqual(blocks.toText(blocks.parse(row('[Dec 22](https://openvibe.chat/logs/m/l1)'))), 'GoosePilot (RS) · Dec 22: honk: loudly');
+assert.strictEqual(blocks.toText(blocks.parse(row('[Dec 22](https://openvibe.chat/logs/m/l1)'))), 'GoosePilot (Kick) · Dec 22: honk: loudly');
 assert.ok(blocks.validate(blocks.parse(row('[Dec 22](https://openvibe.chat/logs/m/l1)'))).ok);
 // A timeline's time opens the same way
 const steps = html(':::timeline\n[4:49 pm](https://openvibe.chat/logs/m/l2): He typed: honk\n4:50 pm: He left\n:::');
@@ -27,7 +27,7 @@ assert.match(steps, /<a class="ov-timeline-open" href="https:\/\/openvibe\.chat\
 assert.strictEqual((steps.match(/ov-timeline-open/g) || []).length, 1);
 
 // Lines from different days are drawn apart, and the break says by how much
-const gaps = (whens) => [...html(':::chat\n' + whens.map((w) => `Goose (RS) · ${w}: honk`).join('\n') + '\n:::').matchAll(/<li class="ov-chat-gap"><span>([^<]+)</g)].map((m) => m[1]);
+const gaps = (whens) => [...html(':::chat\n' + whens.map((w) => `Goose (Kick) · ${w}: honk`).join('\n') + '\n:::').matchAll(/<li class="ov-chat-gap"><span>([^<]+)</g)].map((m) => m[1]);
 assert.deepStrictEqual(gaps(['Dec 17, 9:55 pm', '[Dec 22, 2:52 pm](https://openvibe.chat/logs/m/l1)', 'Dec 22, 2:55 pm']), ['5 days later']);
 assert.deepStrictEqual(gaps(['Dec 21, 9:57 pm', 'Dec 22, 12:44 am']), ['The next day']);
 assert.deepStrictEqual(gaps(['Aug 16, 11:48 pm', 'Dec 16, 2:45 pm']), ['4 months later']);
