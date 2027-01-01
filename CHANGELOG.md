@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.0 — 2027-01-01
+
+- RobotStreamer support is removed; other chat platforms stay (#560)
+
 ## 1.18.0 — 2026-12-25
 
 - The block renderer checks every link it writes itself (1.15.1) (#448)
