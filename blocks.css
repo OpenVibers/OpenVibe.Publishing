@@ -185,7 +185,6 @@
 .ov-chat-who-link:hover, .ov-chat-who-link:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
 /* 1.12.0: where a line was said. Brand-tinted chips, quiet in both themes. */
 .ov-chat-from { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 6px; font-size: .68rem; font-weight: 800; letter-spacing: .04em; line-height: 1.5; text-transform: none; border: 1px solid currentColor; }
-.ov-chat-from-rs { color: #4fc3f7; background: color-mix(in srgb, #4fc3f7 16%, transparent); }   /* Live's RobotStreamer blue */
 /* 1.12.1: a chip with the platform's mark is a small square, the mark centred, as in Live's chat */
 .ov-chat-from.ov-chat-from-icon { width: 20px; height: 20px; padding: 0; justify-content: center; border-radius: 6px; }
 .ov-chat-from.ov-chat-from-icon svg { width: 13px; height: 13px; display: block; }

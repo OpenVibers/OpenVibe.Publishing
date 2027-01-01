@@ -20,7 +20,7 @@ const md = [
     'good | Six parts | Features | All opt-in.',
     ':::',
     ':::chat{title="December 17"}',
-    '2GPSupreme (RS) · 9:45 pm: hello',
+    '2GPSupreme (Twitch) · 9:45 pm: hello',
     ':::',
 ].join('\n');
 const tree = blocks.parse(md);

@@ -1,13 +1,13 @@
 'use strict';
-// Chat lines name where they were said (1.12.0; the owner, 12-18: "add RS icon relay badge … add OV badge … add Kick
-// badge"): `Who (RS) · when` or the relay's own `[RS] Who · when` draws a chip; an unknown tag stays in the name.
+// Chat lines name where they were said: `Who (Kick) · when` or `[Kick] Who · when` draws a chip; an unknown
+// tag stays in the name, unnamed and never an error.
 const assert = require('assert');
 const blocks = require('../lib/blocks');
 
 const src = [
     ':::chat{title="Twelve minutes"}',
-    'LoudViewer (RS) · 9:46 pm: I had an agent analyzed it',
-    '[RS] anon35005809 · 9:57 pm: such a loser',
+    'LoudViewer (Twitch) · 9:46 pm: I had an agent analyzed it',
+    '[Twitch] anon35005809 · 9:57 pm: such a loser',
     'Maticus (OV) · 9:56 pm: you don’t just do it here',
     'loulz (Kick) · Dec 10: scrape kick dot com',
     'Someone (Myspace) · 1:00 am: hi',
@@ -17,11 +17,21 @@ const src = [
 const html = blocks.render(blocks.parse(src));
 // 1.12.1: the chip holds the platform's mark when openvibe-shared is installed, its label otherwise (either way the label is in it)
 const chip = (p, label) => `<span class="ov-chat-from ov-chat-from-${p}(?: ov-chat-from-icon)?" title="[^"]+">(?:<svg[\\s\\S]*?<\\/svg><span class="ov-sr">)?${label}(?:<\\/span>)?<\\/span>`;
-assert.match(html, new RegExp(chip('rs', 'RS') + '<b class="ov-chat-who">LoudViewer<\\/b>'));
-assert.match(html, new RegExp(chip('rs', 'RS') + '<b class="ov-chat-who">anon35005809<\\/b>'), 'the relay prefix form');
+assert.match(html, new RegExp(chip('twitch', 'Twitch') + '<b class="ov-chat-who">LoudViewer<\\/b>'));
+assert.match(html, new RegExp(chip('twitch', 'Twitch') + '<b class="ov-chat-who">anon35005809<\\/b>'), 'the relay prefix form');
 assert.match(html, new RegExp(chip('ov', 'OV') + '<b class="ov-chat-who">Maticus</b>'), 'an OpenVibe display label alone does not link (verified subject required)');
 assert.match(html, new RegExp(chip('kick', 'Kick') + '<b class="ov-chat-who">loulz<\\/b>'));
 assert.match(html, /<b class="ov-chat-who">Someone \(Myspace\)<\/b>/, 'an unknown tag is part of the name');
+// The supported list is exactly this, and an unknown tag from an older service is accepted unnamed (no chip,
+// no title, validates and renders) in both the suffix and the prefix form.
+assert.deepStrictEqual(Object.keys(blocks.CHAT_PLATFORMS).sort(), ['chatgpt', 'claude', 'discord', 'gemini', 'grok', 'kick', 'ov', 'twitch', 'youtube'], 'the supported chat platforms are exactly these');
+const legacy = blocks.parse(':::chat\n[Myspace] Someone · 1:00 am: hi\n:::');
+assert.ok(blocks.validate(legacy).ok, 'a legacy unknown tag validates');
+assert.ok(!/ov-chat-from/.test(blocks.render(legacy)), 'a legacy unknown tag is left unnamed');
+const others = blocks.render(blocks.parse(':::chat\nA (YouTube) · 1:00 am: hi\nB (Discord) · 1:01 am: hey\nC (Twitch) · 1:02 am: yo\n:::'));
+assert.match(others, new RegExp(chip('youtube', 'YouTube')));
+assert.match(others, new RegExp(chip('discord', 'Discord')));
+assert.match(others, new RegExp(chip('twitch', 'Twitch')));
 // plan-relay-log-1219 item 5 guards: untagged single-token names link; relay platforms and spaced names do not.
 const linked = blocks.render(blocks.parse(':::chat\nplainname · 1:00 am: hi\nMary Jane · 1:01 am: hey\n:::'));
 assert.ok(!linked.includes('ov-chat-who-link') && !linked.includes('/logs/u/plainname'), 'unverified display labels stay plain');
@@ -86,7 +96,7 @@ assert.ok(!emptyCheck.includes('ov-chat-who-link'), 'public archive confirmation
 
 const unresolved = blocks.render(blocks.parse(':::chat\nMaticus · 9:56 pm: hi\n:::'), { chatSubject: () => USR, chatPublicArchive: () => false });
 assert.ok(!unresolved.includes('ov-chat-who-link'), 'ineligible subject stays plain');
-const relaySubj = blocks.render(blocks.parse(':::chat\n[RS] anon · 9:56 pm: relay stays plain\n:::'), { chatSubject: () => USR, chatPublicArchive: () => true });
+const relaySubj = blocks.render(blocks.parse(':::chat\n[Kick] anon · 9:56 pm: relay stays plain\n:::'), { chatSubject: () => USR, chatPublicArchive: () => true });
 assert.ok(!relaySubj.includes('ov-chat-who-link'), 'relay speakers never link to an OpenVibe log page');
 const guestSubj = blocks.render(blocks.parse(':::chat\nGuest · 9:56 pm: guest subject\n:::'), { chatSubject: () => GST, chatPublicArchive: () => true });
 assert.ok(!guestSubj.includes('ov-chat-who-link'), 'guest subjects never link');
@@ -108,8 +118,8 @@ const asText = blocks.toText(blocks.parse(':::chat\n[OV] Maticus · 9:56 pm: kep
 assert.ok(asText.includes('Maticus (OV) · 9:56 pm'), 'text feeds keep the platform without a label subject: ' + asText);
 
 const text = blocks.toText(blocks.parse(src));
-assert.match(text, /LoudViewer \(RS\) · 9:46 pm: I had an agent analyzed it/, 'feeds and search keep the platform');
-const evil = blocks.render(blocks.parse(':::chat\n[RS] <img src=x> · now: hi\n:::'));
+assert.match(text, /LoudViewer \(Twitch\) · 9:46 pm: I had an agent analyzed it/, 'feeds and search keep the platform');
+const evil = blocks.render(blocks.parse(':::chat\n[Twitch] <img src=x> · now: hi\n:::'));
 assert.ok(!/<img/.test(evil), 'names are escaped');
 // A covered name is one bar, not a row of letters: the blocks stay in the text, a reader hears "covered", markup stays text.
 const barred = blocks.render(blocks.parse(':::chat\nSomeone · 1:00 am: hi ███████ and ██, <b>x</b>\n:::'));
@@ -119,22 +129,21 @@ assert.match(blocks.toText(blocks.parse(':::chat\nSomeone · 1:00 am: hi ██�
 const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'blocks.css'), 'utf8');
 Object.keys(blocks.CHAT_PLATFORMS).forEach((p) => assert.ok(css.includes(`.ov-chat-from-${p} {`), `a rule for ${p}`));
 assert.match(css, /\.ov-bar \{[^}]*background: currentColor/); assert.match(css, /\.ov-bar > \[aria-hidden\] \{ color: transparent/);
-console.log('chat-platforms: RS, OV, Kick and the rest draw a chip; unknown tags stay in the name; escaped; kept in text');
+console.log('chat-platforms: Twitch, OV, Kick and the rest draw a chip; unknown tags stay in the name; escaped; kept in text');
 
-// 1.12.1 (the owner, 12-18: "the little robot … the same icon that's in the actual OpenVibe.Live chat room … blue style"):
-// with openvibe-shared installed, a chip is the platform's mark (RobotStreamer the robot glyph), the label kept for
-// screen readers; without it, the label alone.
+// With openvibe-shared installed, a chip is the platform's mark, the label kept for screen readers; without
+// it, the label alone.
 {
     const blocks = require('../lib/blocks');
-    const html = blocks.render(blocks.parse(':::chat\nLoudViewer (RS) · 9:45 pm: hello\nLoulz (Kick) · 9:46 pm: hi\nAlex (OV) · 9:47 pm: yo\n:::\n'), {});
+    const html = blocks.render(blocks.parse(':::chat\nLoudViewer (Twitch) · 9:45 pm: hello\nLoulz (Kick) · 9:46 pm: hi\nAlex (OV) · 9:47 pm: yo\n:::\n'), {});
     let hasShared = true;
-    try { require.resolve('openvibe-shared/glyphs'); } catch { hasShared = false; }
+    try { require.resolve('openvibe-shared/brands'); } catch { hasShared = false; }
     if (hasShared) {
-        assert.ok(/ov-chat-from-rs ov-chat-from-icon[^>]*><svg/.test(html), 'RobotStreamer is drawn as an icon');
+        assert.ok(/ov-chat-from-twitch ov-chat-from-icon[^>]*><svg/.test(html), 'Twitch is drawn as its logo');
         assert.ok(/ov-chat-from-kick ov-chat-from-icon[^>]*><svg/.test(html), 'Kick is drawn as its logo');
         assert.ok(/ov-chat-from-ov ov-chat-from-icon[^>]*><svg/.test(html), 'OpenVibe is drawn as its mark');
-        assert.ok(/<span class="ov-sr">RS<\/span>/.test(html), 'the label stays for screen readers');
+        assert.ok(/<span class="ov-sr">Twitch<\/span>/.test(html), 'the label stays for screen readers');
     } else {
-        assert.ok(/ov-chat-from-rs"[^>]*>RS</.test(html), 'without openvibe-shared the label stands in');
+        assert.ok(/ov-chat-from-twitch"[^>]*>Twitch</.test(html), 'without openvibe-shared the label stands in');
     }
 }
