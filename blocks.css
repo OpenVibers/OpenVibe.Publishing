@@ -235,3 +235,20 @@
 .ov-quote.ov-quote-pull { margin: 26px 0; border: 0; border-left: 4px solid var(--accent, #3b82f6); border-radius: 0; font-size: 1.22em; font-weight: 600; line-height: 1.4; padding: 6px 0 6px 18px; background: none; }
 .ov-quote.ov-quote-pull .ov-quote-by { font-size: .7em; font-weight: 500; color: var(--text-muted, #8a93a6); }
 .ov-quote.ov-quote-chat { border-left: 3px solid color-mix(in srgb, #4fc3f7 70%, transparent); border-radius: 10px; }
+
+/* ── Files (ask 166): the plain form of :::file, :::files, :::chart and [[file:…]]. A host that draws files (openvibe-shared
+   ov-files) replaces it; without one a file is a link with its name, a 48 px row on every screen, and a shelf lists them. ── */
+.ov-file-plain { margin: 22px 0; min-width: 0; }
+.ov-file-plain > figcaption { margin-top: 6px; color: var(--text-secondary, #96a7c2); font-size: .9rem; overflow-wrap: anywhere; }
+.ov-file-link { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--border, #1f2d47); border-radius: 12px; background: var(--bg-card, #131c2e); color: var(--text-primary, #e6edf7); font-weight: 650; text-decoration: none; overflow-wrap: anywhere; box-sizing: border-box; }
+.ov-file-link::before { content: ""; flex: none; width: 14px; height: 18px; border: 2px solid currentColor; border-radius: 2px 7px 2px 2px; opacity: .55; }
+a.ov-file-link:hover, a.ov-file-link:focus-visible { border-color: var(--accent, #3b82f6); }
+span.ov-file-link { color: var(--text-secondary, #96a7c2); }
+.ov-file, .ov-chart { max-width: 100%; }
+.ov-file-line { margin: 0; }
+.ov-file-chip { padding: 1px 6px; border-radius: 6px; background: var(--bg-tertiary, rgba(255,255,255,.05)); color: var(--accent, #3b82f6); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+a.ov-file-chip:hover, a.ov-file-chip:focus-visible { text-decoration: underline; }
+.ov-files { margin: 26px 0; padding: 14px; border: 1px solid var(--border, #1f2d47); border-radius: 14px; }
+.ov-files-head { margin: 0 0 10px; color: var(--text-muted, #8a93a6); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.ov-files-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ov-files-title { margin-bottom: 4px; }

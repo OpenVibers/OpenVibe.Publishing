@@ -75,7 +75,7 @@ Every module is its own entry point and can be used alone.
 | `openvibe-publishing/index-hooks` | `search.index-document@1` documents and tombstones, the `<owner>.index_document.upserted\|deleted` events OpenVibe.Search consumes, a monotonic index-revision sequencer, and the product's own `<product>.<type>.published\|updated\|unpublished\|deleted` events | `<prefix>_index_revisions` |
 | `openvibe-publishing/ai` | Ask OpenVibe.AI for a draft: run a registered workflow with the product's service token (polls a slow run), read its citations, get the `{ id, version, runId, model }` an AI authorship record needs; coded `AiRunError`s, never a partial draft | — |
 | `openvibe-publishing/ssr` | auto-escaping `html` tagged templates with `raw()`, a safe Markdown subset with an optional `terms` linker hook (`renderMarkdownWithTerms` returns `{ html, mentions }`, preserving a stateful object hook's receiver; `createSharedTermsHook` adapts `openvibe-shared/ov-terms` with its compiled matcher), plain-text extraction, word count, server pagination, breadcrumbs, diff markup, honest `<time>` | — |
-| `openvibe-publishing/blocks` | The rich block model Blog and Wiki share: a body is Markdown plus blocks (`:::name{attr="value"}` … `:::`); `parse`, `validate`, `render` (server-side HTML, every block a plain-HTML form, images as `<img>` with width/height/alt and lazy loading after the first, the credit line of the image) and `toText` for feeds, search and AI readers | — |
+| `openvibe-publishing/blocks` | The rich block model Blog and Wiki share: a body is Markdown plus blocks (`:::name{attr="value"}` … `:::`); `parse`, `validate`, `render` (server-side HTML, every block a plain-HTML form, images as `<img>` with width/height/alt and lazy loading after the first, the credit line of the image) `toText` for feeds, search and AI readers, `serialize`, and `mediaIds` (every `med_…` a body names); `:::file`, `:::files`, `:::chart` and `[[file:…]]` are drawn by the host (below) | — |
 | `openvibe-publishing/ingest` | The shared ingest chassis: the OpenVibe.Sources client, a named change cursor and the `pullChanges` loop (per-item savepoint isolation, `{applied\|hold\|removed}`), the signed event consumer with an exactly-once inbox, the shared normalisers, and the generic PSL/registrable-host and freshness helpers | `<prefix>_ingest_cursor` |
 | `openvibe-publishing/publication` | The shared publication glue: gate → document → `sequencer.stamp` → events → `outbox.enqueue` on the caller's transaction handle, tombstones on unpublish/merge, and the IndexNow ping; it emits exactly `search.index-document@1` and the product's events | — |
 | `openvibe-publishing/search-feed` | Record pages (listings, job ads, help articles, catalog items) in OpenVibe.Search: `sync`/`remove` on the write's transaction, and a `sweep()` that re-sends only what changed and tombstones vanished rows | — |
@@ -84,6 +84,39 @@ Every module is its own entry point and can be used alone.
 
 
 **Chat block speaker links.** `blocks.render` links a chat speaker to their OpenVibe.Chat public log page only when the host passes both `chatSubject(row, index, node)` — the immutable `usr_…` subject from the host's own source row, never parsed from authored `Who` text — and `chatPublicArchive(subject)`, which returns true only after independently confirming from Chat's archive person result that the subject has visible public archive evidence. The destination is always the immutable `https://openvibe.chat/logs/u/<subject>` URL (never a display-name URL); everything else stays plain text. The host is responsible for matching `chatSubject` to rows it owns.
+
+**Files in a post.** Any file can stand in a body; the library reads the block, the host draws the file (the
+`file-view@1` model of openvibe-shared/files, drawn by openvibe-shared/ov-files). A post keeps only the file's id and how to show it.
+
+```
+:::file{src="med_…" size="card|open|chip" title="…" caption="…" at="R12" columns="name,status" where="status=affected" sort="-amount" rows="10"}:::
+:::file{src="med_…" show="mine" who="username"}:::      the signed-in reader sees their own row, nobody else's
+:::files{items="med_… med_…" title="Evidence"}:::       a shelf: up to 50 files, "2 files, 4 KB"
+:::chart{from="med_…" x="day" y="errors" kind="bar|line|share" caption="…"}:::
+Words that point at one row: [[file:med_…#R12|the twelfth row]]   (#L40-52 lines, #P3 a page, #/a/b a JSON path, #1:23 a time)
+:::stats{from="med_…"}
+Affected: {rows where status=affected}
+Paid out: {sum amount}
+:::
+:::stat{from="med_…" value="rows where status=affected" label="accounts affected"}:::
+```
+
+- `validate` says every mistake in plain words and names each attribute a file block does not know. `where` is
+  `column=value` or `column!=value`, several joined by `&`. A number is `rows`, `sum|avg|min|max <column>`, either with
+  `where …`; a `:::stat` writes it without braces (a directive cannot hold `{}`).
+- `render(tree, options)` asks the host: `file(id, attrs)` → HTML for `:::file` (and for each shelf item with
+  `{ size: 'line' }`, for an inline link with `{ size: 'chip', at, text }`), `chart(attrs)` → HTML, `number(id, expression,
+  parsed)` → a number, `fileView(id)` → the file's `file-view@1` model (its name, bytes, facts) and `urlFor(id)` → the link.
+  A host gets only the attributes the block knows with good values, frozen. Without `file`/`chart`, or when one answers null
+  or throws, the file is a plain link with its name. A number the host cannot give (no host, null, NaN, a promise, a throw)
+  is shown as `not known`, never a made-up one; resolve numbers before rendering.
+- `show="mine"` is private: without a `who` the host is not asked, the plain form never links to the file, and `toText`
+  gives the name and facts but not the file's words.
+- `toText(tree, options)` gives a file's name, caption, facts, problem and words (at most 8 KB), a shelf's names and
+  facts, a chart's "Chart of errors by day, from …", and the numbers as `render` shows them.
+- `mediaIds(body)` (Markdown or tree) → `[{ id, block, attr }]`: every `med_…` a body names, once per block and attribute,
+  in order, with `block: 'text', attr: null` for an inline `[[file:…]]`; code names none. A host attaches these.
+- A file link inside code is text as written. `serialize` writes a value with `"` in single quotes, so it reads back the same.
 
 `require('openvibe-publishing')` exposes all of them lazily (`.revisions`, `.seo`, `.indexHooks`,
 `.ingest`, `.publication`, `.searchFeed`, `.searchRelay`, `.layout`, …), plus `schema({ … })`, the DDL of several stores at once (below).
