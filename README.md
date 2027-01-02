@@ -83,6 +83,16 @@ Every module is its own entry point and can be used alone.
 | `openvibe-publishing/layout` | `renderDocument(o)`: the whole page through `openvibe-shared/shell` `page()` (≥ 2.6.0), with robots and canonical from the gate's decision (throws without one), article times, prev/next, feeds, the app icon, stylesheets, the boost marker, the body frame and the footer init; optional `terms` (`{ terms, version, self, density }` or `{ matcher, self, density }`, Shared `ov-terms` ≥ 4.469.0) links registry terms in the body and adds them under `mentions` on a schema.org `WebPage` JSON-LD node | — |
 
 
+**Icons and logos anywhere.** `[[icon:twitch]]` in prose, a heading, a list, a table cell, a block's title or row draws that
+icon: our own (openvibe.design/icons), 60 brands, AI apps, our sites (`[[brand:x]]`, `[[ai:Claude]]`, `[[site:Live]]` pick one set), or a picture
+of your own by its Media id. Settings follow the name: `[[icon:live size=l look=round color=accent]]` (size s, m, l, xl; look plain, tile, round; color
+brand, accent, good, warn, bad, muted or `#9146ff`); `[[icon:twitch|Twitch]]` keeps the word with it. `:::marks` is a row of logos: `items="twitch kick"`, or
+rows like `twitch: words` or `kick | Kick | words | https://…`. validate() names the icons near a wrong one. Needs openvibe-shared (optional peer); `openvibe-publishing/marks`
+has `draw`, `plain` (a text without them), `find`, `near`, `names`.
+
+**How a picture stands.** `figure` takes `size="small|text|wide|full"`, `align="left|center|right"` (words beside a small one), `frame="line|shadow|browser|phone"`,
+`ratio="16:9"`, `focus="left top"` or `"30% 20%"` (the part that stays when it is cropped) and `link="https://…"`; `gallery`, `compare` and `hero` take `ratio` and `focus`.
+
 **Chat block speaker links.** `blocks.render` links a chat speaker to their OpenVibe.Chat public log page only when the host passes both `chatSubject(row, index, node)` — the immutable `usr_…` subject from the host's own source row, never parsed from authored `Who` text — and `chatPublicArchive(subject)`, which returns true only after independently confirming from Chat's archive person result that the subject has visible public archive evidence. The destination is always the immutable `https://openvibe.chat/logs/u/<subject>` URL (never a display-name URL); everything else stays plain text. The host is responsible for matching `chatSubject` to rows it owns.
 
 **Files in a post.** Any file can stand in a body; the library reads the block, the host draws the file (the
