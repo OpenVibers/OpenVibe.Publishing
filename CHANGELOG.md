@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.20.0 — 2027-01-02
+
+- Blocks: a post can hold any file, a shelf of files and a chart from a file (#577)
+- Blocks: icons and logos anywhere in the words, a row of logos, and how a picture stands (#578)
+
 ## 1.19.0 — 2027-01-01
 
 - RobotStreamer support is removed; other chat platforms stay (#560)
