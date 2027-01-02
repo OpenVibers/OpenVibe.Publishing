@@ -299,3 +299,64 @@ a.ov-marks-item:hover b { text-decoration: underline; }
     radial-gradient(circle at 18px 15px, #f97066 4.5px, transparent 5px), radial-gradient(circle at 34px 15px, #fdb022 4.5px, transparent 5px), radial-gradient(circle at 50px 15px, #32d583 4.5px, transparent 5px), var(--bg-tertiary, #16233a); }
 .ov-media.ov-is-frame-browser img { display: block; width: 100%; border-radius: 0; } .ov-media.ov-is-frame-browser figcaption { padding: 0 14px 10px; }
 .ov-media.ov-is-frame-phone { width: min(300px, 100%); margin-inline: auto; } .ov-media.ov-is-frame-phone img { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid var(--border-light, #2c3d5c); border-radius: 34px; background: var(--bg-tertiary, #16233a); }
+
+/* ── Tabs, columns, a fold, a divider, a button (1.21: blocks made only of their registry entry) ── */
+/* Tabs work without script: a radio a part. Without this sheet every part shows under its name. */
+.ov-tabs { position: relative; margin: 26px 0; }
+.ov-tabs-pick { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.ov-tabs-names { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 14px; border-bottom: 1px solid var(--border, #1f2d47); }
+.ov-tabs-name { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--text-secondary, #96a7c2); font-weight: 650; cursor: pointer; overflow-wrap: anywhere; }
+.ov-tabs-name:hover { color: var(--text-primary, #e6edf7); }
+.ov-tabs-part { display: none; }
+.ov-tabs-part > :first-child { margin-top: 0; }
+.ov-tabs-pick:nth-of-type(1):checked ~ .ov-tabs-part:nth-of-type(1),
+.ov-tabs-pick:nth-of-type(2):checked ~ .ov-tabs-part:nth-of-type(2),
+.ov-tabs-pick:nth-of-type(3):checked ~ .ov-tabs-part:nth-of-type(3),
+.ov-tabs-pick:nth-of-type(4):checked ~ .ov-tabs-part:nth-of-type(4),
+.ov-tabs-pick:nth-of-type(5):checked ~ .ov-tabs-part:nth-of-type(5),
+.ov-tabs-pick:nth-of-type(6):checked ~ .ov-tabs-part:nth-of-type(6),
+.ov-tabs-pick:nth-of-type(7):checked ~ .ov-tabs-part:nth-of-type(7),
+.ov-tabs-pick:nth-of-type(8):checked ~ .ov-tabs-part:nth-of-type(8) { display: block; }
+.ov-tabs-pick:nth-of-type(1):checked ~ .ov-tabs-names .ov-tabs-name:nth-of-type(1),
+.ov-tabs-pick:nth-of-type(2):checked ~ .ov-tabs-names .ov-tabs-name:nth-of-type(2),
+.ov-tabs-pick:nth-of-type(3):checked ~ .ov-tabs-names .ov-tabs-name:nth-of-type(3),
+.ov-tabs-pick:nth-of-type(4):checked ~ .ov-tabs-names .ov-tabs-name:nth-of-type(4),
+.ov-tabs-pick:nth-of-type(5):checked ~ .ov-tabs-names .ov-tabs-name:nth-of-type(5),
+.ov-tabs-pick:nth-of-type(6):checked ~ .ov-tabs-names .ov-tabs-name:nth-of-type(6),
+.ov-tabs-pick:nth-of-type(7):checked ~ .ov-tabs-names .ov-tabs-name:nth-of-type(7),
+.ov-tabs-pick:nth-of-type(8):checked ~ .ov-tabs-names .ov-tabs-name:nth-of-type(8) { color: var(--text-primary, #e6edf7); border-bottom-color: var(--accent, #3b82f6); }
+.ov-tabs-pick:nth-of-type(1):focus-visible ~ .ov-tabs-names .ov-tabs-name:nth-of-type(1),
+.ov-tabs-pick:nth-of-type(2):focus-visible ~ .ov-tabs-names .ov-tabs-name:nth-of-type(2),
+.ov-tabs-pick:nth-of-type(3):focus-visible ~ .ov-tabs-names .ov-tabs-name:nth-of-type(3),
+.ov-tabs-pick:nth-of-type(4):focus-visible ~ .ov-tabs-names .ov-tabs-name:nth-of-type(4),
+.ov-tabs-pick:nth-of-type(5):focus-visible ~ .ov-tabs-names .ov-tabs-name:nth-of-type(5),
+.ov-tabs-pick:nth-of-type(6):focus-visible ~ .ov-tabs-names .ov-tabs-name:nth-of-type(6),
+.ov-tabs-pick:nth-of-type(7):focus-visible ~ .ov-tabs-names .ov-tabs-name:nth-of-type(7),
+.ov-tabs-pick:nth-of-type(8):focus-visible ~ .ov-tabs-names .ov-tabs-name:nth-of-type(8) { outline: 2px solid var(--accent, #3b82f6); outline-offset: -2px; border-radius: 6px 6px 0 0; }
+/* Columns: side by side from 720 px, under each other on a phone. */
+.ov-columns { display: grid; gap: 18px 28px; margin: 26px 0; }
+.ov-column { min-width: 0; }
+.ov-column > :first-child { margin-top: 0; }
+@media (min-width: 720px) {
+    .ov-columns-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ov-columns-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ov-columns-wide-left { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .ov-columns-wide-right { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+}
+.ov-fold { margin: 22px 0; border: 1px solid var(--border, #1f2d47); border-radius: 12px; background: var(--bg-card, #131c2e); }
+.ov-fold > summary { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; font-weight: 700; cursor: pointer; list-style: none; }
+.ov-fold > summary::-webkit-details-marker { display: none; }
+.ov-fold > summary::before { content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .16s; }
+.ov-fold[open] > summary::before { transform: rotate(45deg); }
+.ov-fold > summary:focus-visible { outline: 2px solid var(--accent, #3b82f6); outline-offset: 2px; border-radius: 12px; }
+.ov-fold-body { padding: 0 16px 14px; }
+.ov-fold-body > :first-child { margin-top: 0; }
+.ov-divider { margin: 34px 0; border: 0; }
+.ov-divider-line { border-top: 1px solid var(--border, #1f2d47); }
+.ov-divider-dots { height: auto; text-align: center; }
+.ov-divider-dots::before { content: "•  •  •"; color: var(--text-muted, #7386a3); letter-spacing: .5em; }
+.ov-divider-space { margin: 52px 0; }
+.ov-button-row { margin: 22px 0; }
+.ov-button { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; min-height: 44px; padding: 0 22px; border: 1px solid var(--accent, #3b82f6); border-radius: 999px; font-weight: 700; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.ov-button-main { background: var(--accent, #3b82f6); color: #fff; }
+.ov-button-quiet { background: transparent; color: var(--accent, #3b82f6); }
+a.ov-button:hover { filter: brightness(1.08); }
+a.ov-button:focus-visible { outline: 2px solid var(--accent, #3b82f6); outline-offset: 3px; }

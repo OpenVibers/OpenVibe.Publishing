@@ -75,7 +75,7 @@ Every module is its own entry point and can be used alone.
 | `openvibe-publishing/index-hooks` | `search.index-document@1` documents and tombstones, the `<owner>.index_document.upserted\|deleted` events OpenVibe.Search consumes, a monotonic index-revision sequencer, and the product's own `<product>.<type>.published\|updated\|unpublished\|deleted` events | `<prefix>_index_revisions` |
 | `openvibe-publishing/ai` | Ask OpenVibe.AI for a draft: run a registered workflow with the product's service token (polls a slow run), read its citations, get the `{ id, version, runId, model }` an AI authorship record needs; coded `AiRunError`s, never a partial draft | — |
 | `openvibe-publishing/ssr` | auto-escaping `html` tagged templates with `raw()`, a safe Markdown subset with an optional `terms` linker hook (`renderMarkdownWithTerms` returns `{ html, mentions }`, preserving a stateful object hook's receiver; `createSharedTermsHook` adapts `openvibe-shared/ov-terms` with its compiled matcher), plain-text extraction, word count, server pagination, breadcrumbs, diff markup, honest `<time>` | — |
-| `openvibe-publishing/blocks` | The rich block model Blog and Wiki share: a body is Markdown plus blocks (`:::name{attr="value"}` … `:::`); `parse`, `validate`, `render` (server-side HTML, every block a plain-HTML form, images as `<img>` with width/height/alt and lazy loading after the first, the credit line of the image) `toText` for feeds, search and AI readers, `serialize`, and `mediaIds` (every `med_…` a body names); `:::file`, `:::files`, `:::chart` and `[[file:…]]` are drawn by the host (below) | — |
+| `openvibe-publishing/blocks` | The rich block model Blog and Wiki share: a body is Markdown plus blocks (`:::name{attr="value"}` … `:::`); `parse`, `validate`, `render` (server-side HTML, every block a plain-HTML form, images as `<img>` with width/height/alt and lazy loading after the first, the credit line of the image) `toText` for feeds, search and AI readers, `serialize`, `mediaIds` (every `med_…` a body names), `describe()` (every block and its settings as JSON) and `register(entry)` (a host's own block); `:::file`, `:::files`, `:::chart` and `[[file:…]]` are drawn by the host (below) | — |
 | `openvibe-publishing/ingest` | The shared ingest chassis: the OpenVibe.Sources client, a named change cursor and the `pullChanges` loop (per-item savepoint isolation, `{applied\|hold\|removed}`), the signed event consumer with an exactly-once inbox, the shared normalisers, and the generic PSL/registrable-host and freshness helpers | `<prefix>_ingest_cursor` |
 | `openvibe-publishing/publication` | The shared publication glue: gate → document → `sequencer.stamp` → events → `outbox.enqueue` on the caller's transaction handle, tombstones on unpublish/merge, and the IndexNow ping; it emits exactly `search.index-document@1` and the product's events | — |
 | `openvibe-publishing/search-feed` | Record pages (listings, job ads, help articles, catalog items) in OpenVibe.Search: `sync`/`remove` on the write's transaction, and a `sweep()` that re-sends only what changed and tombstones vanished rows | — |
@@ -127,6 +127,41 @@ Paid out: {sum amount}
 - `mediaIds(body)` (Markdown or tree) → `[{ id, block, attr }]`: every `med_…` a body names, once per block and attribute,
   in order, with `block: 'text', attr: null` for an inline `[[file:…]]`; code names none. A host attaches these.
 - A file link inside code is text as written. `serialize` writes a value with `"` in single quotes, so it reads back the same.
+
+**Every block describes itself.** Each block is one entry of a registry: `{ name, title, icon, about, settings, rows,
+example, validate, render, toText }`; `TYPES`, `validate`, `render` and `toText` are made from it. `describe()` gives all
+blocks and the inline elements (`[[icon:…]]`, `[[file:…]]`, `[[ai:…]]`) as plain JSON, with each setting's type, label,
+choices, default and help and a right example: the editor's form, the API guide and an agent's list come from it.
+A host adds its own block without changing this library:
+
+```js
+blocks.register({
+    name: 'poll', title: 'Poll', icon: 'chart',
+    settings: { question: { type: 'text', label: 'Question', required: true }, show: { type: 'choice', choices: ['after', 'always'], default: 'after' } },
+    rows: { shape: 'one answer a line', example: 'Yes' }, example: ':::poll{question="Keep it?"}\nYes\nNo\n:::',
+    render: (node, c) => '<form …>' + c.esc(c.settings.question) + '</form>',   // c: options, rel, inner(node), esc, settings
+    toText: (node, c) => c.push(c.settings.question),
+});
+```
+
+A host's block has its settings checked from their description (unknown, empty or wrong values are named); when its
+render, toText or validate throws, only that block is left out. Setting types: text, number, choice, colour, switch,
+file, columns, link, date, person. Small blocks made only of their entry:
+
+```
+:::tabs                                   one part shows at a time, without script; 2 to 8 parts
+:::part{title="Windows"}
+Press Start.
+:::
+:::part{title="Mac"}
+Open the Apple menu.
+:::
+:::
+:::columns{split="even|wide-left|wide-right"}   2 or 3 parts side by side; under each other on a phone
+:::fold{title="How we measured it" open}         a details block, folded unless open
+:::divider{look="line|dots|space"}:::
+:::button{href="https://…" label="Go live" look="main|quiet"}:::
+```
 
 `require('openvibe-publishing')` exposes all of them lazily (`.revisions`, `.seo`, `.indexHooks`,
 `.ingest`, `.publication`, `.searchFeed`, `.searchRelay`, `.layout`, …), plus `schema({ … })`, the DDL of several stores at once (below).
