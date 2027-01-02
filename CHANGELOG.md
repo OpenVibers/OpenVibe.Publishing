@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.21.0 — 2027-01-02
+
+- Blocks: every block is one registry entry that describes its own settings (#580)
+
 ## 1.20.0 — 2027-01-02
 
 - Blocks: a post can hold any file, a shelf of files and a chart from a file (#577)
