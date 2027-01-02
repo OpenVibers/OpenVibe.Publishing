@@ -51,7 +51,7 @@ Each entry point loads alone (`require('openvibe-publishing/<module>')`; the roo
 | `index-hooks` | `search.index-document@1` docs/tombstones, `<owner>.index_document.*` events, monotonic sequencer, product publish events | `_index_revisions` |
 | `ai` | run a registered OpenVibe.AI workflow, poll a slow run, read citations, coded `AiRunError`s | — |
 | `ssr` | auto-escaping `html` templates + `raw`, safe Markdown subset, text extraction, pagination, breadcrumbs, diff, `<time>` | — |
-| `blocks` | Markdown + `:::name{attrs}` blocks, parse/validate/render/toText, plus `blocks.css` | — |
+| `blocks` | Markdown + `:::name{attrs}` blocks, one registry entry a block (settings, rows, example, validate, render, toText); parse/validate/render/toText/describe/register, plus `blocks.css` | — |
 | `ingest` | Sources client, named change cursor, `pullChanges` with per-item savepoints, signed exactly-once event consumer, normalisers, PSL host helpers | `_ingest_cursor` |
 | `publication` | gate → document → `sequencer.stamp` → events → `outbox.enqueue` on the caller's transaction; tombstones; IndexNow | — |
 | `search-feed` | record pages in Search from the write's transaction, `sweep()` re-sends only what changed | — |
