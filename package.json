@@ -18,6 +18,7 @@
     "./ssr": "./lib/ssr.js",
     "./blocks": "./lib/blocks.js",
     "./blocks.css": "./blocks.css",
+    "./marks": "./lib/marks.js",
     "./blocks-audio.js": "./blocks-audio.js",
     "./ai": "./lib/ai.js",
     "./ingest": "./lib/ingest.js",

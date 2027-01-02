@@ -22,6 +22,7 @@ const MODULES = {
     ssr: './lib/ssr',
     blocks: './lib/blocks',
     ai: './lib/ai',
+    marks: './lib/marks',
     ingest: './lib/ingest',
     publication: './lib/publication',
     searchFeed: './lib/search-feed',
